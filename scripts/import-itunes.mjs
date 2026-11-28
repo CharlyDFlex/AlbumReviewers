@@ -62,6 +62,16 @@ function upgradeArtwork(url) {
   return url.replace(/\d+x\d+bb\.(jpg|png)$/, "1200x1200bb.$1");
 }
 
+// "JAŸ-Z" vs "Jay-Z", "TOOL" vs "Tool": compare names without case,
+// accents or punctuation.
+function simplifyName(name) {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function secondsFromMillis(ms) {
   return typeof ms === "number" ? Math.round(ms / 1000) : null;
 }
@@ -121,11 +131,23 @@ async function importArtist(client, artistName, stats) {
     return;
   }
 
-  const canonicalName = results[0].artistName;
-  const artistId = await findOrCreateArtist(client, canonicalName);
+  // iTunes search is fuzzy: results also include other artists' albums
+  // that merely mention the name (an album *titled* "Green Day", lullaby
+  // covers, Elton John's "Caribou" when searching for Caribou...). Keep only
+  // the searched artist's own albums, and file each one under the artist
+  // iTunes credits it to — using results[0].artistName for the whole batch
+  // used to misfile e.g. Green Day's "¡Tré!" under another artist.
+  const wanted = simplifyName(artistName);
+  const ownResults = results.filter((r) => simplifyName(r.artistName) === wanted);
+  if (ownResults.length === 0) {
+    console.log(`  aucun album de ${artistName} lui-même (seulement des homonymes)`);
+    return;
+  }
 
   const seenTitles = new Set();
-  for (const r of results) {
+  for (const r of ownResults) {
+    const canonicalName = r.artistName;
+    const artistId = await findOrCreateArtist(client, canonicalName);
     const title = r.collectionName.trim();
     const key = title.toLowerCase();
     if (seenTitles.has(key)) continue;

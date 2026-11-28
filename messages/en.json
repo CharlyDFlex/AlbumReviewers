@@ -1,13 +1,14 @@
 {
   "Metadata": {
-    "title": "Vinylbox — track the albums you listen to",
+    "title": "Vinylbox — a circle for discerning ears",
     "description": "Rate, review, and keep track of the albums you listen to — Letterboxd, but for music."
   },
   "Footer": {
-    "tagline": "Vinylbox — a test project, powered by Supabase.",
+    "tagline": "For those who listen to an album start to finish, first groove to last.",
     "legalNotice": "Legal notice",
     "privacy": "Privacy",
-    "terms": "Terms of use"
+    "terms": "Terms of use",
+    "motto": "Listening circle · Est. 2026"
   },
   "Nav": {
     "albums": "Albums",
@@ -15,7 +16,7 @@
     "watchlist": "To listen",
     "addAlbum": "Add an album",
     "login": "Log in",
-    "signup": "Sign up",
+    "signup": "Join",
     "logout": "Log out",
     "collection": "My collection"
   },
@@ -23,20 +24,28 @@
     "placeholder": "Search for an album or artist..."
   },
   "Home": {
-    "heroTitle": "Track the albums you listen to.",
-    "heroSubtitle": "Rate albums and tracks, write reviews, keep a listening diary, and build your to-listen list — like Letterboxd, but for music.",
-    "createAccount": "Create an account",
-    "browseAlbums": "Browse albums",
+    "heroTitle": "For those who <em>truly</em> listen.",
+    "heroSubtitle": "A listening journal for music lovers: rate every album and every track, log your listens, write reviews worth reading. No skipping here.",
+    "createAccount": "Join the circle",
+    "browseAlbums": "Browse the catalogue",
     "releasesThisMonth": "Released in {month}",
     "seeAll": "See all",
     "noReleasesThisMonth": "No releases this month yet.",
-    "mostListened": "Most listened",
+    "mostListened": "The circle's most listened",
     "noRatedAlbumsYet": "No rated albums yet.",
-    "discover": "Discover",
-    "discoverSubtitle": "Albums you haven't listened to yet",
+    "discover": "Picked for you",
+    "discoverSubtitle": "Albums still missing from your collection",
     "recentReviews": "Recent reviews",
     "reviewLine": "<user>{userName}</user> rated <album>{albumTitle}</album> · {artist}",
-    "noReviewsYet": "No reviews yet."
+    "noReviewsYet": "No reviews yet.",
+    "heroEyebrow": "A private listening circle",
+    "heroFootnote": "No algorithm. No \"Chill vibes\" playlist. Just albums.",
+    "memberEyebrow": "Members' area",
+    "memberTitle": "Welcome back among the <em>connoisseurs</em>.",
+    "releasesEyebrow": "New arrivals",
+    "mostListenedEyebrow": "The pantheon",
+    "discoverEyebrow": "Private selection",
+    "reviewsEyebrow": "The journal"
   },
   "Albums": {
     "allAlbums": "All albums",

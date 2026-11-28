@@ -114,7 +114,7 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
         </div>
 
         <div className="flex-1 min-w-0">
-          <h1 className="text-3xl font-bold">{album.title}</h1>
+          <h1 className="text-4xl sm:text-5xl leading-tight">{album.title}</h1>
           <Link
             href={`/artists/${album.artist.id}`}
             className="text-lg text-muted hover:text-accent transition"
@@ -192,7 +192,7 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
 
       {user && myListens.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold mb-2">{t("yourDiaryForAlbum")}</h2>
+          <h2 className="text-2xl mb-2">{t("yourDiaryForAlbum")}</h2>
           <ul className="flex flex-col gap-1">
             {myListens.map((listen) => (
               <li
@@ -217,7 +217,7 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
       )}
 
       <section>
-        <h2 className="text-lg font-semibold mb-2">{t("tracks")}</h2>
+        <h2 className="text-2xl mb-2">{t("tracks")}</h2>
         <div className="rounded-lg border border-border bg-surface px-4">
           {(tracks ?? []).map((track) => {
             const entry = trackRatingsByTrack.get(track.id);
@@ -241,7 +241,7 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
 
       {user && (
         <section>
-          <h2 className="text-lg font-semibold mb-2">{t("yourReview")}</h2>
+          <h2 className="text-2xl mb-2">{t("yourReview")}</h2>
           <AlbumRatingForm
             albumId={album.id}
             initialRating={myRating?.rating ?? null}
@@ -251,7 +251,7 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
       )}
 
       <section>
-        <h2 className="text-lg font-semibold mb-2">
+        <h2 className="text-2xl mb-2">
           {t("reviews", { count: otherReviews.length })}
         </h2>
         <div className="flex flex-col gap-4">

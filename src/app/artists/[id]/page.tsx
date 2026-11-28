@@ -21,7 +21,7 @@ export default async function ArtistPage(props: PageProps<"/artists/[id]">) {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">{artist.name}</h1>
+      <h1 className="text-4xl sm:text-5xl leading-tight mb-6">{artist.name}</h1>
       <div className="flex flex-wrap gap-4">
         {albums?.map((album) => (
           <AlbumCard key={album.id} album={album} avgRating={album.avg_rating} />

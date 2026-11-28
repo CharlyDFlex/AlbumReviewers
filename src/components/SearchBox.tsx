@@ -20,7 +20,7 @@ export function SearchBox() {
         type="search"
         name="q"
         placeholder={t("placeholder")}
-        className="w-56 rounded-full border border-border bg-surface px-3 py-1.5 text-sm placeholder:text-muted focus:outline-none focus:border-accent"
+        className="w-56 border-0 border-b border-border bg-transparent px-1 py-1.5 text-sm placeholder:text-muted/70 placeholder:italic focus:outline-none focus:border-accent transition-colors"
       />
     </form>
   );

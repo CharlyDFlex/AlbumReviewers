@@ -5,13 +5,16 @@ const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
   images: {
-    // Every album cover currently comes from one of these two sources
-    // (see scripts/import-itunes.mjs and scripts/import-musicbrainz.mjs).
+    // Album covers come from these sources (see scripts/import-itunes.mjs,
+    // scripts/import-musicbrainz.mjs and src/lib/search-import.ts).
     // A manually-added cover_url from a different host would need its own
     // pattern added here — next/image refuses to optimize unlisted domains.
     remotePatterns: [
       { protocol: "https", hostname: "*.mzstatic.com" },
       { protocol: "https", hostname: "coverartarchive.org" },
+      // Deezer, used by search-driven imports (src/lib/search-import.ts).
+      { protocol: "https", hostname: "cdn-images.dzcdn.net" },
+      { protocol: "https", hostname: "e-cdns-images.dzcdn.net" },
     ],
   },
 };

@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 /*
- * "Record shop" palette — warm charcoal like a dim listening room, cream
- * text like old sleeve paper, and a brass/amber accent like a turntable's
- * tonearm or a VU-meter needle.
+ * "Private listening room" palette — near-black warm charcoal, cream text
+ * like old sleeve paper, and a restrained champagne-gold accent (think
+ * engraved brass on a high-end turntable) instead of a loud amber.
  */
 :root {
-  --background: #14100d;
-  --surface: #1e1813;
-  --surface-hover: #282019;
-  --border: #3a2f26;
-  --foreground: #f2e8da;
-  --muted: #a3927f;
-  --accent: #e9a23b;
-  --accent-hover: #f4b45a;
-  --star: #e9a23b;
+  --background: #0e0c0a;
+  --surface: #16130f;
+  --surface-hover: #1e1a15;
+  --border: #2c261f;
+  --foreground: #efe6d6;
+  --muted: #9a8c7a;
+  --accent: #c9a76a;
+  --accent-hover: #dcbd84;
+  --star: #c9a76a;
   --danger: #ff6b5c;
 
   /* Vinyl-specific */
@@ -41,14 +41,44 @@
   --color-wood-dark: var(--wood-dark);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-instrument-serif);
 }
 
 body {
   background:
-    radial-gradient(1200px 600px at 50% -200px, rgba(233, 162, 59, 0.08), transparent 70%),
+    /* faint paper grain — barely visible, keeps flat areas from feeling digital */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(1000px 520px at 50% -220px, rgba(201, 167, 106, 0.09), transparent 70%),
     var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Editorial serif for titles. Instrument Serif ships a single weight, so
+   turn off faux-bold: the many `font-bold` headings render at their true
+   weight instead of a smeared synthetic one. */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: -0.005em;
+}
+
+/* Small engraved-label caption above titles ("N° 01 — Sélection"). */
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* A thin gold rule that fades out — used under section titles. */
+.hairline {
+  height: 1px;
+  background: linear-gradient(to right, rgba(201, 167, 106, 0.45), var(--border) 30%, transparent);
 }
 
 ::selection {

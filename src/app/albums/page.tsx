@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { AlbumCard } from "@/components/AlbumCard";
 import { AlbumFilters } from "@/components/AlbumFilters";
+import { importAlbumsForSearch } from "@/lib/search-import";
 
 const PAGE_SIZE = 60;
 
@@ -38,20 +39,39 @@ export default async function AlbumsPage(props: PageProps<"/albums">) {
   }
 
   if (q) {
+    // Pull matching albums from Deezer/iTunes into the shared catalog first,
+    // so they show up in this very search and for everyone afterwards. Runs
+    // on every page so pagination stays consistent; the API responses are
+    // cached, so later pages don't hit the APIs again.
+    const externalIds = await importAlbumsForSearch(q);
+
     // PostgREST's `.or()` mini-language treats `,` and `(` `)` as syntax
     // (condition separator / grouping), so a raw search term containing
     // them would corrupt the filter rather than just fail to match —
     // strip them rather than trying to escape them.
-    const safeQ = q.replace(/[(),]/g, "");
-    const { data: matchingArtists } = await supabase
-      .from("artists")
-      .select("id")
-      .ilike("name", `%${safeQ}%`);
-    const artistIds = (matchingArtists ?? []).map((a) => a.id);
-    const orParts = [`title.ilike.%${safeQ}%`];
-    if (artistIds.length > 0) {
-      orParts.push(`artist_id.in.(${artistIds.join(",")})`);
-    }
+    const words = q.replace(/[(),]/g, " ").split(/\s+/).filter(Boolean).slice(0, 6);
+
+    // Every word must appear in the title or the artist name, so
+    // "fan service caballero" matches title "Fan Service" by "Caballero".
+    const wordConditions = await Promise.all(
+      words.map(async (word) => {
+        const { data: matchingArtists } = await supabase
+          .from("artists")
+          .select("id")
+          .ilike("name", `%${word}%`)
+          // keeps the filter URL bounded for common words ("the", "a"...)
+          .limit(200);
+        const ids = (matchingArtists ?? []).map((a) => a.id);
+        return ids.length > 0
+          ? `or(title.ilike.%${word}%,artist_id.in.(${ids.join(",")}))`
+          : `title.ilike.%${word}%`;
+      }),
+    );
+    const orParts = [
+      wordConditions.length === 1 ? wordConditions[0] : `and(${wordConditions.join(",")})`,
+    ];
+    // Plus whatever the external search matched (tolerates typos).
+    if (externalIds.length > 0) orParts.push(`id.in.(${externalIds.join(",")})`);
     query = query.or(orParts.join(","));
   }
 

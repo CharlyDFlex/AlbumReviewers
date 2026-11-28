@@ -106,7 +106,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
           {(profile.display_name || profile.username)[0]?.toUpperCase()}
         </div>
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-4xl leading-tight flex items-center gap-2">
             {profile.display_name || profile.username}
             {profile.role === "discjockey" && (
               <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent">
@@ -169,7 +169,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
       </div>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">{t("playlists")}</h2>
+        <h2 className="text-2xl mb-3">{t("playlists")}</h2>
         <div className="flex flex-col gap-2">
           {playlists?.map((playlist) => (
             <div
@@ -242,7 +242,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">{t("recentReviews")}</h2>
+        <h2 className="text-2xl mb-3">{t("recentReviews")}</h2>
         <div className="flex flex-col gap-4">
           {reviews
             ?.filter((r) => r.review)
@@ -275,7 +275,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold mb-3">{t("recentDiary")}</h2>
+        <h2 className="text-2xl mb-3">{t("recentDiary")}</h2>
         <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
           {listens?.map((listen) => (
             <Link

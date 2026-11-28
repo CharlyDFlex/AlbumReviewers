@@ -1,13 +1,14 @@
 {
   "Metadata": {
-    "title": "Vinylbox — suis tes albums",
+    "title": "Vinylbox — le cercle des oreilles exigeantes",
     "description": "Note, review et suis les albums que tu écoutes — dans le style de Letterboxd, pour la musique."
   },
   "Footer": {
-    "tagline": "Vinylbox — projet de test, propulsé par Supabase.",
+    "tagline": "Pour celles et ceux qui écoutent un album en entier, du premier au dernier sillon.",
     "legalNotice": "Mentions légales",
     "privacy": "Confidentialité",
-    "terms": "CGU"
+    "terms": "CGU",
+    "motto": "Cercle d'écoute · Fondé en 2026"
   },
   "Nav": {
     "albums": "Albums",
@@ -15,7 +16,7 @@
     "watchlist": "À écouter",
     "addAlbum": "Ajouter un album",
     "login": "Connexion",
-    "signup": "S'inscrire",
+    "signup": "Rejoindre",
     "logout": "Déconnexion",
     "collection": "Ma collection"
   },
@@ -23,20 +24,28 @@
     "placeholder": "Rechercher un album ou un artiste..."
   },
   "Home": {
-    "heroTitle": "Suis les albums que tu écoutes.",
-    "heroSubtitle": "Note les albums et les morceaux, écris des critiques, garde un journal d'écoute et construis ta liste à écouter — comme Letterboxd, mais pour la musique.",
-    "createAccount": "Créer un compte",
-    "browseAlbums": "Parcourir les albums",
+    "heroTitle": "Pour ceux qui écoutent <em>vraiment</em>.",
+    "heroSubtitle": "Un carnet d'écoute pour mélomanes : note chaque album et chaque morceau, consigne tes écoutes, écris des critiques dignes de ce nom. Ici, on ne zappe pas.",
+    "createAccount": "Rejoindre le cercle",
+    "browseAlbums": "Consulter le catalogue",
     "releasesThisMonth": "Sorties de {month}",
     "seeAll": "Voir tout",
     "noReleasesThisMonth": "Aucune sortie ce mois-ci pour l'instant.",
-    "mostListened": "Les plus écoutés",
+    "mostListened": "Les plus écoutés du cercle",
     "noRatedAlbumsYet": "Aucun album noté pour l'instant.",
-    "discover": "Découvertes",
-    "discoverSubtitle": "Des albums que tu n'as pas encore écoutés",
-    "recentReviews": "Avis récents",
+    "discover": "Choisis pour toi",
+    "discoverSubtitle": "Des albums qui manquent encore à ta discothèque",
+    "recentReviews": "Critiques récentes",
     "reviewLine": "<user>{userName}</user> a noté <album>{albumTitle}</album> · {artist}",
-    "noReviewsYet": "Aucun avis pour l'instant."
+    "noReviewsYet": "Aucun avis pour l'instant.",
+    "heroEyebrow": "Cercle d'écoute privé",
+    "heroFootnote": "Pas d'algorithme. Pas de playlist « Ambiance ». Seulement des albums.",
+    "memberEyebrow": "Espace membre",
+    "memberTitle": "Bon retour parmi les <em>connaisseurs</em>.",
+    "releasesEyebrow": "Nouveautés",
+    "mostListenedEyebrow": "Le panthéon",
+    "discoverEyebrow": "Sélection privée",
+    "reviewsEyebrow": "Le carnet"
   },
   "Albums": {
     "allAlbums": "Tous les albums",
