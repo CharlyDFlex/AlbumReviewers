@@ -1,0 +1,52 @@
+# Keeps the "Recent releases" row (home page, /albums/mois) fresh: imports
+# albums released in the last 5 weeks from Deezer into the database once a
+# week. See scripts/import-new-releases.mjs.
+#
+# Setup (once): GitHub repo → Settings → Secrets and variables → Actions →
+# New repository secret named DATABASE_URL, with the same value as in
+# prisma/.env (the Supabase Postgres connection string). It must be the
+# *pooler* URL (…pooler.supabase.com): the direct db.<ref>.supabase.co host is
+# IPv6-only on Supabase's free plan, and GitHub's runners have no IPv6.
+#
+# Can also be started by hand: Actions tab → "Import new releases" → Run workflow.
+
+name: Import new releases
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC — after Friday's releases have been indexed.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: "Release window, in weeks"
+        default: "5"
+      dry_run:
+        description: "Dry run (list only, write nothing)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: import-new-releases
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Import releases from Deezer
+        run: npm run import:releases
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          WEEKS: ${{ inputs.weeks || '5' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}

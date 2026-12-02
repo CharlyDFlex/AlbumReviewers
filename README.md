@@ -137,6 +137,8 @@ SOURCES=charts npm run import:releases    # charts only (faster)
 DRY_RUN=1 npm run import:releases         # list what would be imported, write nothing
 ```
 
+It also runs automatically every Monday through the GitHub Action [`.github/workflows/import-new-releases.yml`](.github/workflows/import-new-releases.yml) — add a `DATABASE_URL` repository secret (Settings → Secrets and variables → Actions) with the same pooler URL as `prisma/.env`. You can trigger it by hand from the Actions tab too.
+
 The 5-week window shown on the site is `RECENT_RELEASE_WEEKS` in [`src/lib/recent-releases.ts`](src/lib/recent-releases.ts) — change both together.
 
 ## Project layout
