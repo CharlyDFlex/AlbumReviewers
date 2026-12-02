@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { Navbar } from "@/components/Navbar";
+import { RouteMemory } from "@/components/RouteMemory";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
   const locale = await getLocale();
   const t = await getTranslations("Footer");
 
@@ -63,6 +65,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </nav>
             <p className="text-muted/70">{t("tagline")}</p>
           </footer>
+          {/* Login/signup modal over the current page — see app/@auth. */}
+          {auth}
+          <Suspense fallback={null}>
+            <RouteMemory />
+          </Suspense>
         </NextIntlClientProvider>
       </body>
     </html>

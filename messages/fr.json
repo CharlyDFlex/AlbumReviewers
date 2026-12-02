@@ -28,9 +28,9 @@
     "heroSubtitle": "Un carnet d'écoute pour mélomanes : note chaque album et chaque morceau, consigne tes écoutes, écris des critiques dignes de ce nom. Ici, on ne zappe pas.",
     "createAccount": "Rejoindre le cercle",
     "browseAlbums": "Consulter le catalogue",
-    "releasesThisMonth": "Sorties de {month}",
+    "releasesThisMonth": "Sorties récentes",
     "seeAll": "Voir tout",
-    "noReleasesThisMonth": "Aucune sortie ce mois-ci pour l'instant.",
+    "noReleasesThisMonth": "Aucune sortie ces dernières semaines pour l’instant.",
     "mostListened": "Les plus écoutés du cercle",
     "noRatedAlbumsYet": "Aucun album noté pour l'instant.",
     "discover": "Choisis pour toi",
@@ -42,7 +42,7 @@
     "heroFootnote": "Pas d'algorithme. Pas de playlist « Ambiance ». Seulement des albums.",
     "memberEyebrow": "Espace membre",
     "memberTitle": "Bon retour parmi les <em>connaisseurs</em>.",
-    "releasesEyebrow": "Nouveautés",
+    "releasesEyebrow": "Nouveautés · {weeks} dernières semaines",
     "mostListenedEyebrow": "Le panthéon",
     "discoverEyebrow": "Sélection privée",
     "reviewsEyebrow": "Le carnet"
@@ -68,9 +68,10 @@
     "reset": "Réinitialiser"
   },
   "AlbumsThisMonth": {
-    "title": "Sorties de {month}",
+    "title": "Sorties récentes",
     "fullCatalog": "Tout le catalogue",
-    "noReleasesThisMonth": "Aucun album sorti ce mois-ci pour l'instant."
+    "noReleasesThisMonth": "Aucun album sorti ces dernières semaines pour l’instant.",
+    "eyebrow": "Nouveautés · {weeks} dernières semaines"
   },
   "PopularAlbums": {
     "title": "Les albums les plus écoutés",
@@ -132,25 +133,46 @@
     "discjockeyNotEligible": "Pour demander le rôle discjockey, il faut un compte d'au moins {days} jours et au moins {reviews} critiques écrites (tu en as {reviewsDone})."
   },
   "Login": {
-    "title": "Connexion",
-    "email": "Email",
+    "title": "Se connecter",
+    "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "submit": "Se connecter",
-    "noAccountYet": "Pas encore de compte ?",
-    "signUp": "Inscris-toi"
+    "submit": "Entrer",
+    "noAccountYet": "Pas encore membre ?",
+    "signUp": "Rejoindre le cercle",
+    "eyebrow": "Membres du cercle",
+    "subtitle": "Ravi de te revoir. Ta platine t’attend.",
+    "emailPlaceholder": "ton.adresse@exemple.fr",
+    "passwordPlaceholder": "Ton mot de passe",
+    "pending": "Connexion…",
+    "or": "ou"
   },
   "Signup": {
-    "title": "Créer un compte",
-    "username": "Nom d'utilisateur",
-    "email": "Email",
+    "title": "Rejoindre le cercle",
+    "username": "Nom d’utilisateur",
+    "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "submit": "S'inscrire",
-    "alreadyHaveAccount": "Déjà un compte ?",
-    "signIn": "Connecte-toi",
-    "acceptTerms": "En créant un compte, tu acceptes les <cgu>CGU</cgu> et la <privacy>politique de confidentialité</privacy>."
+    "submit": "Créer mon compte",
+    "alreadyHaveAccount": "Déjà membre ?",
+    "signIn": "Se connecter",
+    "acceptTerms": "En créant un compte, tu acceptes les <cgu>CGU</cgu> et la <privacy>politique de confidentialité</privacy>.",
+    "eyebrow": "Nouvelle adhésion",
+    "subtitle": "Quelques secondes suffisent pour ouvrir ton carnet d’écoute.",
+    "usernamePlaceholder": "ton_pseudo",
+    "emailPlaceholder": "ton.adresse@exemple.fr",
+    "passwordPlaceholder": "6 caractères minimum",
+    "pending": "Création…",
+    "or": "ou"
   },
   "Auth": {
-    "accountCreatedCheckEmail": "Compte créé ! Vérifie tes e-mails pour confirmer ton adresse avant de te connecter."
+    "accountCreatedCheckEmail": "Compte créé ! Vérifie tes e-mails pour confirmer ton adresse avant de te connecter.",
+    "errors": {
+      "invalid_credentials": "E-mail ou mot de passe incorrect.",
+      "email_not_confirmed": "Confirme d’abord ton adresse e-mail grâce au lien reçu.",
+      "user_already_exists": "Un compte existe déjà avec cette adresse e-mail.",
+      "weak_password": "Mot de passe trop faible : choisis-en un plus long.",
+      "over_email_send_rate_limit": "Trop d’e-mails envoyés. Réessaie dans quelques minutes.",
+      "over_request_rate_limit": "Trop de tentatives. Réessaie dans quelques minutes."
+    }
   },
   "AlbumRatingForm": {
     "yourRating": "Ta note",
@@ -222,5 +244,12 @@
     "loadingTracks": "Chargement de la tracklist...",
     "noTracks": "Pas de tracklist pour cet album.",
     "viewAlbum": "Voir la fiche de l'album"
+  },
+  "AuthShell": {
+    "quote": "« Un album s’écoute du premier au dernier sillon. »",
+    "quoteFooter": "Vinylbox · Cercle d’écoute",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "close": "Fermer"
   }
 }

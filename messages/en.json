@@ -28,9 +28,9 @@
     "heroSubtitle": "A listening journal for music lovers: rate every album and every track, log your listens, write reviews worth reading. No skipping here.",
     "createAccount": "Join the circle",
     "browseAlbums": "Browse the catalogue",
-    "releasesThisMonth": "Released in {month}",
+    "releasesThisMonth": "Recent releases",
     "seeAll": "See all",
-    "noReleasesThisMonth": "No releases this month yet.",
+    "noReleasesThisMonth": "No releases in the last few weeks yet.",
     "mostListened": "The circle's most listened",
     "noRatedAlbumsYet": "No rated albums yet.",
     "discover": "Picked for you",
@@ -42,7 +42,7 @@
     "heroFootnote": "No algorithm. No \"Chill vibes\" playlist. Just albums.",
     "memberEyebrow": "Members' area",
     "memberTitle": "Welcome back among the <em>connoisseurs</em>.",
-    "releasesEyebrow": "New arrivals",
+    "releasesEyebrow": "New arrivals · last {weeks} weeks",
     "mostListenedEyebrow": "The pantheon",
     "discoverEyebrow": "Private selection",
     "reviewsEyebrow": "The journal"
@@ -68,9 +68,10 @@
     "reset": "Reset"
   },
   "AlbumsThisMonth": {
-    "title": "Released in {month}",
+    "title": "Recent releases",
     "fullCatalog": "Full catalog",
-    "noReleasesThisMonth": "No albums released this month yet."
+    "noReleasesThisMonth": "No albums released in the last few weeks yet.",
+    "eyebrow": "New arrivals · last {weeks} weeks"
   },
   "PopularAlbums": {
     "title": "The most listened-to albums",
@@ -133,24 +134,45 @@
   },
   "Login": {
     "title": "Log in",
-    "email": "Email",
+    "email": "Email address",
     "password": "Password",
-    "submit": "Log in",
-    "noAccountYet": "Don't have an account yet?",
-    "signUp": "Sign up"
+    "submit": "Enter",
+    "noAccountYet": "Not a member yet?",
+    "signUp": "Join the circle",
+    "eyebrow": "Circle members",
+    "subtitle": "Good to see you again. Your turntable is waiting.",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "Your password",
+    "pending": "Logging in…",
+    "or": "or"
   },
   "Signup": {
-    "title": "Create an account",
+    "title": "Join the circle",
     "username": "Username",
-    "email": "Email",
+    "email": "Email address",
     "password": "Password",
-    "submit": "Sign up",
-    "alreadyHaveAccount": "Already have an account?",
+    "submit": "Create my account",
+    "alreadyHaveAccount": "Already a member?",
     "signIn": "Log in",
-    "acceptTerms": "By creating an account, you accept the <cgu>terms of use</cgu> and <privacy>privacy policy</privacy>."
+    "acceptTerms": "By creating an account, you accept the <cgu>terms of use</cgu> and <privacy>privacy policy</privacy>.",
+    "eyebrow": "New membership",
+    "subtitle": "It only takes a few seconds to open your listening journal.",
+    "usernamePlaceholder": "your_handle",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "At least 6 characters",
+    "pending": "Creating…",
+    "or": "or"
   },
   "Auth": {
-    "accountCreatedCheckEmail": "Account created! Check your email to confirm your address before logging in."
+    "accountCreatedCheckEmail": "Account created! Check your email to confirm your address before logging in.",
+    "errors": {
+      "invalid_credentials": "Incorrect e-mail or password.",
+      "email_not_confirmed": "Please confirm your e-mail address with the link you received first.",
+      "user_already_exists": "An account already exists with this e-mail address.",
+      "weak_password": "Password too weak: pick a longer one.",
+      "over_email_send_rate_limit": "Too many e-mails sent. Try again in a few minutes.",
+      "over_request_rate_limit": "Too many attempts. Try again in a few minutes."
+    }
   },
   "AlbumRatingForm": {
     "yourRating": "Your rating",
@@ -222,5 +244,12 @@
     "loadingTracks": "Loading tracklist...",
     "noTracks": "No tracklist for this album.",
     "viewAlbum": "View album page"
+  },
+  "AuthShell": {
+    "quote": "“An album is heard from the first groove to the last.”",
+    "quoteFooter": "Vinylbox · Listening circle",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "close": "Close"
   }
 }

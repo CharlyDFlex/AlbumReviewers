@@ -7,7 +7,8 @@ import { getViewer } from "@/lib/viewer";
 import { AlbumCard } from "@/components/AlbumCard";
 import { ScrollRow } from "@/components/ScrollRow";
 import { StarDisplay } from "@/components/StarDisplay";
-import { formatDate, formatMonthYear } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { RECENT_RELEASE_WEEKS, recentReleaseRange } from "@/lib/recent-releases";
 import { shouldSkipImageOptimization } from "@/lib/cover";
 import { INTL_TAGS } from "@/i18n/locales";
 import type { Album, Artist } from "@/lib/supabase/types";
@@ -61,17 +62,15 @@ export default async function HomePage() {
   // the visitor is signed in.
   const { user } = await getViewer();
 
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const releases = recentReleaseRange();
 
   const [{ data: monthAlbums }, { data: popularAlbums }, { data: recentReviews }] =
     await Promise.all([
       supabase
         .from("albums")
         .select("*, artist:artists(*)")
-        .gte("release_date", monthStart.toISOString().slice(0, 10))
-        .lt("release_date", monthEnd.toISOString().slice(0, 10))
+        .gte("release_date", releases.from)
+        .lte("release_date", releases.to)
         .order("release_date", { ascending: false })
         .limit(ROW_SIZE),
       supabase
@@ -152,8 +151,8 @@ export default async function HomePage() {
       <section>
         <SectionHeader
           index={++sectionIndex}
-          eyebrow={t("releasesEyebrow")}
-          title={t("releasesThisMonth", { month: formatMonthYear(monthStart, intlLocale) })}
+          eyebrow={t("releasesEyebrow", { weeks: RECENT_RELEASE_WEEKS })}
+          title={t("releasesThisMonth")}
           aside={<SeeAll href="/albums/mois" label={t("seeAll")} />}
         />
         {monthAlbums && monthAlbums.length > 0 ? (

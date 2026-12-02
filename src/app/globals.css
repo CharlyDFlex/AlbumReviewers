@@ -86,8 +86,12 @@ h2,
   color: #0a0c0e;
 }
 
-a {
-  color: inherit;
+/* In the base layer so Tailwind's color utilities (text-accent,
+   hover:text-accent...) on links can override it — unlayered, it beat them. */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 input,

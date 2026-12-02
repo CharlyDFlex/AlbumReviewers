@@ -128,6 +128,17 @@ MusicBrainz is crowd-sourced, so the data isn't always spotless. The script alre
 
 The API is rate-limited to roughly one request per second, and the connection to `musicbrainz.org` was occasionally flaky in testing — the script retries automatically, but a full run can still take 15–25 minutes.
 
+[`scripts/import-new-releases.mjs`](scripts/import-new-releases.mjs) imports albums released in the **last 5 weeks** (with tracklists) from the **Deezer** API, to fill the "Recent releases" row on the home page and `/albums/mois`. It combines Deezer's album charts (overall and per genre) with the latest releases of every artist already in the catalog, and skips singles, compilations, anniversary reissues, remasters and cover albums. Run it every week or so to keep the row fresh; it's safe to re-run.
+
+```bash
+npm run import:releases                   # last 5 weeks, both sources
+WEEKS=3 npm run import:releases           # shorter window
+SOURCES=charts npm run import:releases    # charts only (faster)
+DRY_RUN=1 npm run import:releases         # list what would be imported, write nothing
+```
+
+The 5-week window shown on the site is `RECENT_RELEASE_WEEKS` in [`src/lib/recent-releases.ts`](src/lib/recent-releases.ts) — change both together.
+
 ## Project layout
 
 ```

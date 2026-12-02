@@ -12,7 +12,8 @@
     "db:studio": "prisma studio",
     "import:itunes": "node scripts/import-itunes.mjs",
     "import:charts": "node scripts/import-year-end-charts.mjs",
-    "import:musicbrainz": "node scripts/import-musicbrainz.mjs"
+    "import:musicbrainz": "node scripts/import-musicbrainz.mjs",
+    "import:releases": "node scripts/import-new-releases.mjs"
   },
   "dependencies": {
     "@prisma/client": "^7.10.0",

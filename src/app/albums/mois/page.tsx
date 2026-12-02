@@ -1,31 +1,29 @@
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { AlbumCard } from "@/components/AlbumCard";
-import { formatMonthYear } from "@/lib/format";
-import { INTL_TAGS } from "@/i18n/locales";
+import { RECENT_RELEASE_WEEKS, recentReleaseRange } from "@/lib/recent-releases";
 
-export default async function AlbumsThisMonthPage() {
+export default async function RecentReleasesPage() {
   const t = await getTranslations("AlbumsThisMonth");
-  const locale = await getLocale();
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const { from, to } = recentReleaseRange();
 
   const supabase = await createClient();
   const { data: albums } = await supabase
     .from("albums")
     .select("*, artist:artists(*)")
-    .gte("release_date", monthStart.toISOString().slice(0, 10))
-    .lt("release_date", monthEnd.toISOString().slice(0, 10))
-    .order("release_date", { ascending: false });
+    .gte("release_date", from)
+    .lte("release_date", to)
+    .order("release_date", { ascending: false })
+    .order("ratings_count", { ascending: false });
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-bold">
-          {t("title", { month: formatMonthYear(monthStart, INTL_TAGS[locale]) })}
-        </h1>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <p className="eyebrow mb-1.5">{t("eyebrow", { weeks: RECENT_RELEASE_WEEKS })}</p>
+          <h1 className="text-4xl leading-tight">{t("title")}</h1>
+        </div>
         <Link href="/albums" className="text-sm text-accent hover:underline">
           {t("fullCatalog")}
         </Link>
