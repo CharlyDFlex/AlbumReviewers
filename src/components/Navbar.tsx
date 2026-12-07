@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getViewer } from "@/lib/viewer";
 import { signOut } from "@/lib/actions/auth";
 import { SearchBox } from "@/components/SearchBox";
+import { MobileMenu } from "@/components/MobileMenu";
 
 export async function Navbar() {
   const t = await getTranslations("Nav");
@@ -12,7 +13,7 @@ export async function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3.5">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 sm:gap-6 px-4 py-3.5">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <span
             aria-hidden
@@ -25,7 +26,7 @@ export async function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden sm:flex items-center gap-5 text-[11px] uppercase tracking-[0.18em] text-muted">
+        <nav className="hidden md:flex items-center gap-5 text-[11px] uppercase tracking-[0.18em] text-muted">
           <Link href="/albums" className="hover:text-foreground transition">
             {t("albums")}
           </Link>
@@ -52,7 +53,7 @@ export async function Navbar() {
         <div className="ml-auto flex items-center gap-3">
           <SearchBox />
           {user ? (
-            <>
+            <div className="hidden md:flex items-center gap-3">
               {username && (
                 <Link
                   href={`/profile/${username}`}
@@ -70,23 +71,24 @@ export async function Navbar() {
                   {t("logout")}
                 </button>
               </form>
-            </>
+            </div>
           ) : (
             <>
               <Link
                 href="/login"
-                className="text-[11px] uppercase tracking-[0.18em] text-muted hover:text-foreground transition"
+                className="hidden md:inline text-[11px] uppercase tracking-[0.18em] text-muted hover:text-foreground transition"
               >
                 {t("login")}
               </Link>
               <Link
                 href="/signup"
-                className="rounded-full border border-accent/60 px-4 py-1.5 text-[11px] uppercase tracking-[0.18em] text-accent hover:bg-accent hover:text-black transition"
+                className="whitespace-nowrap rounded-full border border-accent/60 px-4 py-1.5 text-[11px] uppercase tracking-[0.18em] text-accent hover:bg-accent hover:text-black transition"
               >
                 {t("signup")}
               </Link>
             </>
           )}
+          <MobileMenu signedIn={!!user} username={username} isDiscjockey={isDiscjockey} />
         </div>
       </div>
     </header>

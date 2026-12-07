@@ -6,6 +6,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Navbar } from "@/components/Navbar";
 import { RouteMemory } from "@/components/RouteMemory";
+import { LibraryProvider } from "@/components/LibraryProvider";
+import { getViewerLibrary } from "@/lib/viewer-library";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -37,6 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
   const locale = await getLocale();
   const t = await getTranslations("Footer");
+  // Listened / "listen later" state for the buttons on every album cover.
+  const library = await getViewerLibrary();
 
   return (
     <html
@@ -45,6 +49,7 @@ export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
+          <LibraryProvider {...library}>
           <Navbar />
           <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8">
             {children}
@@ -70,6 +75,7 @@ export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <RouteMemory />
           </Suspense>
+          </LibraryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

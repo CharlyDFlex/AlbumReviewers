@@ -18,7 +18,9 @@
     "login": "Log in",
     "signup": "Join",
     "logout": "Log out",
-    "collection": "My collection"
+    "collection": "My collection",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "SearchBox": {
     "placeholder": "Search for an album or artist..."
@@ -171,7 +173,8 @@
       "user_already_exists": "An account already exists with this e-mail address.",
       "weak_password": "Password too weak: pick a longer one.",
       "over_email_send_rate_limit": "Too many e-mails sent. Try again in a few minutes.",
-      "over_request_rate_limit": "Too many attempts. Try again in a few minutes."
+      "over_request_rate_limit": "Too many attempts. Try again in a few minutes.",
+      "email_address_not_authorized": "We can’t send the confirmation e-mail right now. Please try again later."
     }
   },
   "AlbumRatingForm": {
@@ -251,5 +254,12 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "close": "Close"
+  },
+  "AlbumQuickActions": {
+    "markListened": "Mark as listened",
+    "listened": "Listened — click to remove",
+    "addWatchlist": "Listen later",
+    "onWatchlist": "On your listen-later list — click to remove",
+    "confirmUnlisten": "Remove “{title}” from your listens? This album’s entries will be deleted from your diary."
   }
 }

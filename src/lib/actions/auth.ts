@@ -21,6 +21,7 @@ const KNOWN_ERRORS = [
   "weak_password",
   "over_email_send_rate_limit",
   "over_request_rate_limit",
+  "email_address_not_authorized",
 ] as const;
 
 async function describeError(error: { code?: string; message: string }) {

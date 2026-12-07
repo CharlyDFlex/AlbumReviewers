@@ -199,7 +199,8 @@ textarea {
 }
 
 .group:hover .sleeve-disc,
-.group:focus-visible .sleeve-disc {
+.group:focus-visible .sleeve-disc,
+.group:has(:focus-visible) .sleeve-disc {
   transform: translateX(32%) rotate(40deg);
 }
 
@@ -210,7 +211,8 @@ textarea {
 }
 
 .group:hover .sleeve-cover,
-.group:focus-visible .sleeve-cover {
+.group:focus-visible .sleeve-cover,
+.group:has(:focus-visible) .sleeve-cover {
   transform: translateX(-6%);
   box-shadow: 8px 10px 24px rgba(0, 0, 0, 0.6);
 }

@@ -8,8 +8,11 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 
 ## What's in it
 
-- Email/password sign-up and login
-- Homepage with a few rows: albums released this month, the most-listened albums on the site, a few random picks you haven't logged yet, and recent reviews from other users. Each row has a "see all" link to a full page.
+- Email/password sign-up and login, in a modal that opens over the page you were on (direct `/login` and `/signup` links still work as full pages)
+- Quick actions on every album cover: hover it (or just look at it on a phone) to mark the album as listened ✓ or add it to your listen-later list 🕒, without opening the album page
+- Search that grows the catalog: searching for an album that isn't in the database yet pulls it in from Deezer (iTunes as a fallback), so it's there for everyone afterwards
+- A mobile menu (search, sections, profile, log out) on small screens
+- Homepage with a few rows: albums released in the last 5 weeks, the most-listened albums on the site, a few random picks you haven't logged yet, and recent reviews from other users. Each row has a "see all" link to a full page.
 - Album pages: average rating, reviews, and you can rate individual tracks too
 - A listening diary — every time you log an album it's timestamped, and you can log the same album more than once
 - A "want to listen" list
@@ -141,26 +144,39 @@ It also runs automatically every Monday through the GitHub Action [`.github/work
 
 The 5-week window shown on the site is `RECENT_RELEASE_WEEKS` in [`src/lib/recent-releases.ts`](src/lib/recent-releases.ts) — change both together.
 
+## Deploying (Vercel + Supabase)
+
+The app runs fine on Vercel's free Hobby plan. Import the GitHub repo, keep the **Next.js** preset and the default build settings, and add the same variables as in `.env.local` (`DATABASE_URL` isn't needed there, only by the scripts).
+
+Then, in Supabase:
+
+- **Authentication → URL Configuration**: set the **Site URL** to your `https://<app>.vercel.app` address and add `https://<app>.vercel.app/auth/callback` to the redirect URLs, otherwise confirmation links point back to localhost.
+- **E-mails**: Supabase's built-in mailer is for testing only. It sends about 2 e-mails per hour and only to members of your Supabase team, which shows up as "too many e-mails" or "e-mail address not authorized" errors when strangers sign up. Either turn off **Confirm email** (Authentication → Sign In / Providers → Email), or plug in a real SMTP provider (Brevo, Resend…) under Authentication → Emails → SMTP Settings and raise the limit under Rate Limits.
+
 ## Project layout
 
 ```
 src/
   app/
     albums/[id]/          album page + server actions (rate, log a listen, watchlist)
-    albums/mois/           this month's releases
+    albums/mois/           recent releases (last 5 weeks)
     albums/populaires/     top 100 most-listened albums
     artists/[id]/          artist page
     diary/                 the logged-in user's listening diary
     watchlist/              "want to listen" list
     profile/[username]/     public profile + playlist links
     api/spotify/            Spotify OAuth connect/callback routes
-    login/ signup/          auth pages
+    login/ signup/          auth pages (full-page versions)
+    @auth/                  the same pages as a modal over the current page (parallel + intercepting routes)
   components/              shared UI (star ratings, album cards, the horizontal scroll rows, playlist form...)
   lib/
     supabase/               Supabase clients (browser / server / proxy) + hand-written types
     spotify.ts              Spotify token refresh helper
     request-origin.ts       works around a Next.js dev quirk, see below
     actions/auth.ts         auth server actions
+    actions/library.ts      "listened" / "listen later" quick actions behind the album-cover buttons
+    viewer-library.ts       the signed-in user's listened / listen-later album ids, loaded once by the root layout
+    search-import.ts        imports albums from Deezer/iTunes when a search finds them missing
     format.ts                formatting helpers
   proxy.ts                  refreshes the Supabase session on every request (this is middleware.ts, renamed in Next 16)
 supabase/
@@ -172,6 +188,7 @@ scripts/
   import-itunes.mjs          bulk import from the iTunes API
   import-musicbrainz.mjs     bulk import from MusicBrainz
   import-year-end-charts.mjs bulk import from UK year-end charts
+  import-new-releases.mjs    weekly import of recent releases (run by a GitHub Action)
 ```
 
 ## A note on Prisma

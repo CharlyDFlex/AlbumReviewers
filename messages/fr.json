@@ -18,7 +18,9 @@
     "login": "Connexion",
     "signup": "Rejoindre",
     "logout": "Déconnexion",
-    "collection": "Ma collection"
+    "collection": "Ma collection",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
   },
   "SearchBox": {
     "placeholder": "Rechercher un album ou un artiste..."
@@ -171,7 +173,8 @@
       "user_already_exists": "Un compte existe déjà avec cette adresse e-mail.",
       "weak_password": "Mot de passe trop faible : choisis-en un plus long.",
       "over_email_send_rate_limit": "Trop d’e-mails envoyés. Réessaie dans quelques minutes.",
-      "over_request_rate_limit": "Trop de tentatives. Réessaie dans quelques minutes."
+      "over_request_rate_limit": "Trop de tentatives. Réessaie dans quelques minutes.",
+      "email_address_not_authorized": "Impossible d’envoyer l’e-mail de confirmation pour le moment. Réessaie plus tard."
     }
   },
   "AlbumRatingForm": {
@@ -251,5 +254,12 @@
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
     "close": "Fermer"
+  },
+  "AlbumQuickActions": {
+    "markListened": "Marquer comme écouté",
+    "listened": "Écouté — cliquer pour retirer",
+    "addWatchlist": "À écouter plus tard",
+    "onWatchlist": "Dans ta liste à écouter — cliquer pour retirer",
+    "confirmUnlisten": "Retirer « {title} » de tes écoutes ? Les écoutes de cet album seront effacées de ton journal."
   }
 }
