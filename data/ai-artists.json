@@ -1,0 +1,7 @@
+{
+  "_comment": "Artists known to be AI-generated personas. Never imported, and deleted by `npm run audit:ai`. Matched on the name with case, accents and punctuation ignored, and also as a prefix (\"The Velvet Sundown Unplugged\"). Add names as they get reported.",
+  "artists": [
+    "The Velvet Sundown",
+    "Xania Monet"
+  ]
+}

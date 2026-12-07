@@ -14,6 +14,10 @@
 // Safe to re-run: albums are deduped against the catalog by artist + title
 // (normalized, so "Texas Sun" and "Texas Sun - EP" count as the same).
 //
+// AI-generated / content-farm albums are kept out (see artist-trust.mjs):
+// chart entries need an established artist (MIN_TRUSTED_FANS Deezer fans),
+// and artists already in the catalog are skipped if they look like a farm.
+//
 // Usage:
 //   npm run import:releases
 //   WEEKS=3 npm run import:releases           # shorter window
@@ -23,6 +27,7 @@
 import { Client } from "pg";
 import { readFileSync, existsSync } from "node:fs";
 import { normalizeGenre } from "./genre.mjs";
+import { isKnownAiArtist, isTrustedArtist, looksLikeContentFarm } from "./artist-trust.mjs";
 
 const WEEKS = Number(process.env.WEEKS) || 5;
 const SOURCES = (process.env.SOURCES ?? "charts,artists").split(",").map((s) => s.trim());
@@ -141,7 +146,7 @@ async function collectFromCatalogArtists(client, from, to, candidates) {
       const match = (found.data ?? [])
         .filter((a) => simplifyName(a.name) === simplifyName(artist.name))
         .sort((a, b) => (b.nb_fan ?? 0) - (a.nb_fan ?? 0))[0];
-      if (!match) continue;
+      if (!match || looksLikeContentFarm(match)) continue;
       const releases = await deezer(`artist/${match.id}/albums?limit=50`);
       for (const r of releases.data ?? []) {
         if (!inWindow(r.release_date, from, to) || candidates.has(r.id)) continue;
@@ -155,6 +160,14 @@ async function collectFromCatalogArtists(client, from, to, candidates) {
 }
 
 // --- Import ----------------------------------------------------------------------
+
+const artistStats = new Map(); // Deezer artist id -> { nb_fan, nb_album } | null
+async function getArtistStats(deezerArtistId) {
+  if (!artistStats.has(deezerArtistId)) {
+    artistStats.set(deezerArtistId, await deezer(`artist/${deezerArtistId}`).catch(() => null));
+  }
+  return artistStats.get(deezerArtistId);
+}
 
 async function findOrCreateArtist(client, name) {
   const existing = await client.query("select id from public.artists where lower(name) = lower($1) limit 1", [name]);
@@ -184,6 +197,11 @@ async function importAlbum(client, { album, catalogArtistId }, stats) {
   const artistName = album.artist?.name?.trim();
   const title = album.title?.trim();
   if (!artistName || !title || NOT_NEW.test(title)) return;
+  if (isKnownAiArtist(artistName)) {
+    console.log(`  - ignoré (artiste IA connu) : ${artistName} — ${title}`);
+    stats.untrusted++;
+    return;
+  }
 
   // Also checks this run's own imports, so a "(Deluxe Edition)" listed next
   // to the standard one is skipped even in DRY_RUN (nothing written yet).
@@ -193,6 +211,13 @@ async function importAlbum(client, { album, catalogArtistId }, stats) {
     return;
   }
   stats.seen.add(key);
+
+  // Chart entries (no catalog artist) must come from an established artist.
+  if (!catalogArtistId && album.artist?.id && !isTrustedArtist(await getArtistStats(album.artist.id))) {
+    console.log(`  - ignoré (artiste peu suivi, possible contenu IA) : ${artistName} — ${title}`);
+    stats.untrusted++;
+    return;
+  }
 
   const genreName = album.genres?.data?.[0]?.name;
   const genre = genreName ? (DEEZER_GENRES[genreName] ?? normalizeGenre(genreName)) : null;
@@ -244,7 +269,7 @@ async function main() {
   if (SOURCES.includes("artists")) await collectFromCatalogArtists(client, from, to, candidates);
   console.log(`\n${candidates.size} sorties trouvées dans la période, import...`);
 
-  const stats = { inserted: 0, skipped: 0, tracks: 0, seen: new Set() };
+  const stats = { inserted: 0, skipped: 0, untrusted: 0, tracks: 0, seen: new Set() };
   // Newest first; on the same day the shorter title first, so the standard
   // edition wins over its "(Deluxe Edition)".
   const sorted = [...candidates.values()].sort(
@@ -256,7 +281,7 @@ async function main() {
 
   await client.end();
   console.log("\nTerminé.");
-  console.log(`  ${stats.inserted} albums ${DRY_RUN ? "à ajouter" : "ajoutés"}, ${stats.skipped} déjà présents.`);
+  console.log(`  ${stats.inserted} albums ${DRY_RUN ? "à ajouter" : "ajoutés"}, ${stats.skipped} déjà présents, ${stats.untrusted} écartés (artiste peu suivi).`);
   if (!DRY_RUN) console.log(`  ${stats.tracks} morceaux ajoutés.`);
 }
 

@@ -144,6 +144,16 @@ It also runs automatically every Monday through the GitHub Action [`.github/work
 
 The 5-week window shown on the site is `RECENT_RELEASE_WEEKS` in [`src/lib/recent-releases.ts`](src/lib/recent-releases.ts) — change both together.
 
+### Keeping AI-generated albums out
+
+No public API flags AI-generated music (Spotify's and Deezer's "AI" labels aren't exposed), so imports go by the artist's Deezer profile instead (rules in `src/lib/artist-trust.ts` / `scripts/artist-trust.mjs`):
+
+- the search import only pulls in albums by artists with at least 1,000 Deezer fans, unless the query names the artist — and never from what looks like a content farm (under 1,000 fans, 30+ albums);
+- the weekly releases import skips chart entries from little-followed artists;
+- [`data/ai-artists.json`](data/ai-artists.json) is a hand-kept list of known AI personas that are never imported (add names as they get reported).
+
+`npm run audit:ai` checks the whole catalog against the same rules and prints a report. `APPLY=1 npm run audit:ai` deletes the known AI personas and the "hijacked" titles (an obscure artist's album named after a famous one, e.g. "Green Day" by AUNG PHYO); add `LEVELS=blocked,hijack,farm` to also delete the content farms. Albums members have rated, logged or listed are never deleted.
+
 ## Deploying (Vercel + Supabase)
 
 The app runs fine on Vercel's free Hobby plan. Import the GitHub repo, keep the **Next.js** preset and the default build settings, and add the same variables as in `.env.local` (`DATABASE_URL` isn't needed there, only by the scripts).
@@ -189,6 +199,7 @@ scripts/
   import-musicbrainz.mjs     bulk import from MusicBrainz
   import-year-end-charts.mjs bulk import from UK year-end charts
   import-new-releases.mjs    weekly import of recent releases (run by a GitHub Action)
+  audit-ai-albums.mjs        finds likely AI-generated / content-farm albums in the catalog
 ```
 
 ## A note on Prisma

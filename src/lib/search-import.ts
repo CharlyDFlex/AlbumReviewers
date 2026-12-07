@@ -1,4 +1,11 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  isKnownAiArtist,
+  isTrustedArtist,
+  looksLikeContentFarm,
+  queryNamesArtist,
+  type DeezerArtistStats,
+} from "@/lib/artist-trust";
 
 // Search-driven catalog growth: when someone searches /albums?q=..., albums
 // matching the query on a public music API are written into
@@ -10,6 +17,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // nothing usable, to avoid near-duplicates from two catalogs spelling the
 // same album differently. Runs inline, bounded by a per-request timeout, so a
 // slow API never blocks the page for long.
+//
+// AI-generated / content-farm albums are kept out (see artist-trust.ts): an
+// album is only imported if its artist is established on Deezer, or if the
+// query explicitly names that artist (and it doesn't look like a farm). So
+// searching "Green Day" no longer drags in "Green Day" by some unknown
+// uploader.
 
 const MIN_QUERY_LENGTH = 3;
 const SEARCH_LIMIT = 15;
@@ -23,6 +36,8 @@ type TrackInput = { title: string; durationSeconds: number | null; disc: number;
 
 type Candidate = {
   artistName: string;
+  /** Deezer artist id, to check the artist's audience; absent for iTunes. */
+  deezerArtistId?: number;
   title: string;
   coverUrl: string | null;
   // Filled after dedupe, so only albums that are actually new cost an
@@ -65,7 +80,7 @@ type DeezerSearchAlbum = {
   cover_xl?: string;
   nb_tracks: number;
   record_type: string;
-  artist: { name: string };
+  artist: { id: number; name: string };
 };
 
 type DeezerAlbum = {
@@ -82,6 +97,7 @@ async function searchDeezer(query: string): Promise<Candidate[]> {
     .filter((a) => a.record_type !== "single" && a.nb_tracks >= MIN_TRACK_COUNT && a.title && a.artist?.name)
     .map((a) => ({
       artistName: a.artist.name.trim(),
+      deezerArtistId: a.artist.id,
       title: a.title.trim(),
       coverUrl: a.cover_xl ?? null,
       loadDetails: async () => {
@@ -191,11 +207,11 @@ async function run(query: string): Promise<string[]> {
   if (candidates.length === 0) candidates = await searchItunes(query).catch(() => []);
   if (candidates.length === 0) return [];
 
-  // For every artist name: its own id (created if missing), plus the albums
+  // For every artist name: its own id (if already in the catalog), plus the albums
   // of every artist whose name contains it — so "Texas Moon" by
   // "Khruangbin" is recognised as "Texas Moon - EP" by "Khruangbin & Leon
   // Bridges" already in the catalog, instead of being imported twice.
-  const artistIds = new Map<string, string>();
+  const artistIds = new Map<string, string | null>();
   const known = new Map<string, string>(); // "artist|normalized title" -> album id
   for (const name of new Set(candidates.map((c) => c.artistName))) {
     const key = name.toLowerCase();
@@ -207,23 +223,16 @@ async function run(query: string): Promise<string[]> {
       .ilike("name", `%${escaped}%`)
       .limit(50);
     const exact = related?.find((a) => a.name.toLowerCase() === key);
-    let artistId = exact?.id;
-    if (!artistId) {
-      const { data: inserted } = await admin.from("artists").insert({ name }).select("id").single();
-      artistId = inserted?.id;
-    }
-    if (!artistId) continue;
-    artistIds.set(key, artistId);
+    // Created only once one of its albums passes the filters below.
+    artistIds.set(key, exact?.id ?? null);
     for (const a of related ?? []) {
       for (const album of a.albums ?? []) known.set(`${key}|${normalizeTitle(album.title)}`, album.id);
     }
   }
   const matchedIds = new Set<string>();
 
-  const fresh: { candidate: Candidate; artistId: string }[] = [];
+  const unchecked: Candidate[] = [];
   for (const candidate of candidates) {
-    const artistId = artistIds.get(candidate.artistName.toLowerCase());
-    if (!artistId) continue;
     const key = `${candidate.artistName.toLowerCase()}|${normalizeTitle(candidate.title)}`;
     if (known.has(key)) {
       const existingId = known.get(key);
@@ -231,17 +240,48 @@ async function run(query: string): Promise<string[]> {
       continue;
     }
     known.set(key, ""); // the APIs sometimes list the same title twice
-    fresh.push({ candidate, artistId });
+    unchecked.push(candidate);
   }
+
+  // Keep AI-generated / content-farm albums out (see artist-trust.ts).
+  const deezerIds = [...new Set(unchecked.flatMap((c) => (c.deezerArtistId ? [c.deezerArtistId] : [])))];
+  const stats = new Map(
+    await Promise.all(
+      deezerIds.map(
+        async (id) => [id, await getJson<DeezerArtistStats>(`https://api.deezer.com/artist/${id}`).catch(() => null)] as const,
+      ),
+    ),
+  );
+  const fresh = unchecked.filter((c) => {
+    if (isKnownAiArtist(c.artistName)) return false;
+    const named = queryNamesArtist(query, c.artistName);
+    // iTunes gives no audience figure: only import what was asked for by name.
+    if (!c.deezerArtistId) return named;
+    const artist = stats.get(c.deezerArtistId);
+    return isTrustedArtist(artist) || (named && !!artist && !looksLikeContentFarm(artist));
+  });
   if (fresh.length === 0) return [...matchedIds];
 
-  const details = await Promise.all(fresh.map(({ candidate }) => candidate.loadDetails().catch(() => null)));
+  const details = await Promise.all(fresh.map((candidate) => candidate.loadDetails().catch(() => null)));
 
-  for (const [i, { candidate, artistId }] of fresh.entries()) {
+  for (const [i, candidate] of fresh.entries()) {
     const d = details[i];
     // No tracklist means the detail call failed — skip rather than insert
     // an empty album; a later search will retry it.
     if (!d || d.tracks.length === 0) continue;
+
+    const artistKey = candidate.artistName.toLowerCase();
+    let artistId = artistIds.get(artistKey) ?? null;
+    if (!artistId) {
+      const { data: inserted } = await admin
+        .from("artists")
+        .insert({ name: candidate.artistName })
+        .select("id")
+        .single();
+      artistId = inserted?.id ?? null;
+      if (!artistId) continue;
+      artistIds.set(artistKey, artistId);
+    }
 
     const { data: album } = await admin
       .from("albums")

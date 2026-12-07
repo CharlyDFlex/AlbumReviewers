@@ -4,6 +4,7 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { Navbar } from "@/components/Navbar";
 import { RouteMemory } from "@/components/RouteMemory";
 import { LibraryProvider } from "@/components/LibraryProvider";
@@ -77,6 +78,8 @@ export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
           </Suspense>
           </LibraryProvider>
         </NextIntlClientProvider>
+        {/* Vercel Web Analytics (page views); inert outside Vercel. */}
+        <Analytics />
       </body>
     </html>
   );
