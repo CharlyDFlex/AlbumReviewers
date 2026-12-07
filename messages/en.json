@@ -55,7 +55,9 @@
     "noAlbumsFound": "No albums found.",
     "prev": "← Previous",
     "next": "Next →",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "restocking": "We’re adding the records to our stock…",
+    "restockingHint": "Digging through the crates for “{query}”. Just a few seconds."
   },
   "AlbumFilters": {
     "allGenres": "All genres",

@@ -8,6 +8,8 @@ import { importAlbumsForSearch } from "@/lib/search-import";
 
 const PAGE_SIZE = 60;
 
+type Filters = { q: string; genre: string; year: string; sort: string; page: number };
+
 export default async function AlbumsPage(props: PageProps<"/albums">) {
   const t = await getTranslations("Albums");
   const params = await props.searchParams;
@@ -26,6 +28,54 @@ export default async function AlbumsPage(props: PageProps<"/albums">) {
   ]);
   const genres = (genreRows ?? []).map((r) => r.genre);
   const years = (yearRows ?? []).map((r) => r.year);
+  const filters: Filters = { q, genre, year, sort, page };
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-bold">
+          {q ? t("resultsFor", { query: q }) : t("allAlbums")}
+        </h1>
+        <Suspense fallback={null}>
+          <AlbumFilters genres={genres} years={years} />
+        </Suspense>
+      </div>
+
+      {/* A search first checks Deezer/iTunes and imports what's missing, which
+          can take a few seconds: the header shows at once and the results
+          stream in behind a "restocking" notice. Keyed on the filters so a
+          new search shows the notice again instead of keeping old results. */}
+      <Suspense
+        key={JSON.stringify(filters)}
+        fallback={q ? <RestockingNotice query={q} /> : null}
+      >
+        <AlbumResults {...filters} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function RestockingNotice({ query }: { query: string }) {
+  const t = await getTranslations("Albums");
+  return (
+    <div role="status" className="flex flex-col items-center gap-5 py-20 text-center">
+      <span
+        aria-hidden
+        className="vinyl h-16 w-16 animate-[spin_2.4s_linear_infinite] motion-reduce:animate-none"
+      >
+        <span className="vinyl-label bg-accent" />
+      </span>
+      <div>
+        <p className="font-display text-2xl italic">{t("restocking")}</p>
+        <p className="mt-2 text-sm text-muted">{t("restockingHint", { query })}</p>
+      </div>
+    </div>
+  );
+}
+
+async function AlbumResults({ q, genre, year, sort, page }: Filters) {
+  const t = await getTranslations("Albums");
+  const supabase = await createClient();
 
   let query = supabase
     .from("albums")
@@ -104,16 +154,7 @@ export default async function AlbumsPage(props: PageProps<"/albums">) {
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-bold">
-          {q ? t("resultsFor", { query: q }) : t("allAlbums")}
-        </h1>
-        <Suspense fallback={null}>
-          <AlbumFilters genres={genres} years={years} />
-        </Suspense>
-      </div>
-
+    <>
       <div className="flex flex-wrap gap-4">
         {albums?.map((album) => (
           <AlbumCard key={album.id} album={album} avgRating={album.avg_rating} />
@@ -142,6 +183,6 @@ export default async function AlbumsPage(props: PageProps<"/albums">) {
           )}
         </div>
       )}
-    </div>
+    </>
   );
 }

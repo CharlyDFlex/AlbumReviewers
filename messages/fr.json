@@ -55,7 +55,9 @@
     "noAlbumsFound": "Aucun album trouvé.",
     "prev": "← Précédent",
     "next": "Suivant →",
-    "pageOf": "Page {page} / {total}"
+    "pageOf": "Page {page} / {total}",
+    "restocking": "Nous ajoutons les vinyles à notre stock…",
+    "restockingHint": "On fouille les bacs à la recherche de « {query} ». Quelques secondes de patience."
   },
   "AlbumFilters": {
     "allGenres": "Tous les genres",
