@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { AlbumCard } from "@/components/AlbumCard";
+import { AlbumCard, ALBUM_GRID } from "@/components/AlbumCard";
 
 export default async function ArtistPage(props: PageProps<"/artists/[id]">) {
   const t = await getTranslations("Artist");
@@ -22,12 +22,12 @@ export default async function ArtistPage(props: PageProps<"/artists/[id]">) {
   return (
     <div>
       <h1 className="text-4xl sm:text-5xl leading-tight mb-6">{artist.name}</h1>
-      <div className="flex flex-wrap gap-4">
+      <div className={ALBUM_GRID}>
         {albums?.map((album) => (
-          <AlbumCard key={album.id} album={album} avgRating={album.avg_rating} />
+          <AlbumCard fluid key={album.id} album={album} avgRating={album.avg_rating} />
         ))}
         {albums?.length === 0 && (
-          <p className="text-muted text-sm">{t("noAlbumsForArtist")}</p>
+          <p className="col-span-full text-muted text-sm">{t("noAlbumsForArtist")}</p>
         )}
       </div>
     </div>

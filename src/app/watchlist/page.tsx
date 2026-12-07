@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { AlbumCard } from "@/components/AlbumCard";
+import { AlbumCard, ALBUM_GRID } from "@/components/AlbumCard";
 
 export default async function WatchlistPage() {
   const t = await getTranslations("Watchlist");
@@ -21,12 +21,12 @@ export default async function WatchlistPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">{t("title")}</h1>
-      <div className="flex flex-wrap gap-4">
+      <div className={ALBUM_GRID}>
         {entries?.map((entry) => (
-          <AlbumCard key={entry.id} album={entry.album} />
+          <AlbumCard fluid key={entry.id} album={entry.album} />
         ))}
         {entries?.length === 0 && (
-          <p className="text-muted text-sm">
+          <p className="col-span-full text-muted text-sm">
             {t.rich("empty", {
               link: (chunks) => (
                 <Link href="/albums" className="text-accent hover:underline">

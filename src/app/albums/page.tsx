@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { AlbumCard } from "@/components/AlbumCard";
+import { AlbumCard, ALBUM_GRID } from "@/components/AlbumCard";
 import { AlbumFilters } from "@/components/AlbumFilters";
 import { importAlbumsForSearch } from "@/lib/search-import";
 
@@ -155,12 +155,12 @@ async function AlbumResults({ q, genre, year, sort, page }: Filters) {
 
   return (
     <>
-      <div className="flex flex-wrap gap-4">
+      <div className={ALBUM_GRID}>
         {albums?.map((album) => (
-          <AlbumCard key={album.id} album={album} avgRating={album.avg_rating} />
+          <AlbumCard fluid key={album.id} album={album} avgRating={album.avg_rating} />
         ))}
         {albums?.length === 0 && (
-          <p className="text-muted text-sm">{t("noAlbumsFound")}</p>
+          <p className="col-span-full text-muted text-sm">{t("noAlbumsFound")}</p>
         )}
       </div>
 

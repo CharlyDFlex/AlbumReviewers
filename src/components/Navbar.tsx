@@ -12,7 +12,7 @@ export async function Navbar() {
   const isDiscjockey = profile?.role === "discjockey";
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center gap-4 sm:gap-6 px-4 py-3.5">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <span
