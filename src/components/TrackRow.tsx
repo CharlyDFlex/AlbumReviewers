@@ -39,7 +39,9 @@ export function TrackRow({
   }
 
   return (
-    <div className="flex items-center gap-3 py-2 border-b border-border last:border-0">
+    // One line from sm up; on phones the ratings drop to a second line under
+    // the title, otherwise the row is wider than the screen.
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-b border-border last:border-0">
       <span className="w-5 shrink-0 text-right text-xs text-muted">
         {track.track_number}
       </span>
@@ -47,22 +49,24 @@ export function TrackRow({
       <span className="shrink-0 text-xs text-muted">
         {formatDuration(track.duration_seconds)}
       </span>
-      <span className="shrink-0 w-24 text-right">
-        {ratingCount > 0 ? (
-          <span className="inline-flex items-center gap-1">
-            <StarDisplay rating={avgRating} size="text-xs" />
-          </span>
-        ) : (
-          <span className="text-xs text-muted">—</span>
-        )}
-      </span>
-      <span className={`shrink-0 ${isPending ? "opacity-60" : ""}`}>
-        {canRate ? (
-          <StarRatingInput value={rating} onChange={handleChange} size="text-sm" />
-        ) : (
-          <span className="text-xs text-muted">{t("loginToRate")}</span>
-        )}
-      </span>
+      <div className="flex w-full items-center justify-between gap-3 pl-8 sm:w-auto sm:justify-end sm:pl-0">
+        <span className="shrink-0 sm:w-24 sm:text-right">
+          {ratingCount > 0 ? (
+            <span className="inline-flex items-center gap-1">
+              <StarDisplay rating={avgRating} size="text-xs" />
+            </span>
+          ) : (
+            <span className="text-xs text-muted">—</span>
+          )}
+        </span>
+        <span className={`shrink-0 ${isPending ? "opacity-60" : ""}`}>
+          {canRate ? (
+            <StarRatingInput value={rating} onChange={handleChange} size="text-sm" />
+          ) : (
+            <span className="text-xs text-muted">{t("loginToRate")}</span>
+          )}
+        </span>
+      </div>
     </div>
   );
 }

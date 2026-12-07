@@ -92,6 +92,21 @@ h2,
   a {
     color: inherit;
   }
+
+  /* Safety net for phones: nothing may widen the page sideways (which
+     pushed the burger menu off-screen). `clip`, unlike `hidden`, doesn't
+     create a scroll container, so the sticky navbar keeps working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* Long single words in album titles wrap instead of overflowing. */
+  h1,
+  h2,
+  p {
+    overflow-wrap: break-word;
+  }
 }
 
 input,
