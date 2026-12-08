@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { VinylPlayer, type PlayerAlbum } from "@/components/VinylPlayer";
+import { usePreviewPlayer } from "@/components/PreviewPlayerProvider";
 import type { Track } from "@/lib/supabase/types";
 
 /**
@@ -23,13 +24,18 @@ export function PlayRecordButton({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const { prime } = usePreviewPlayer();
 
   return (
     <>
       <button
         type="button"
         aria-label={label}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          // Inside the click, so the preview may start once the needle drops.
+          prime();
+          setOpen(true);
+        }}
         className={`group cursor-pointer text-left outline-none ${className}`}
       >
         {children}

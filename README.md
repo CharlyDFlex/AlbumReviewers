@@ -13,12 +13,15 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 - Search that grows the catalog: searching for an album that isn't in the database yet pulls it in from Deezer (iTunes as a fallback), so it's there for everyone afterwards
 - A mobile menu (search, sections, profile, log out) on small screens
 - Homepage with a few rows: albums released in the last 5 weeks, the most-listened albums on the site, a few random picks you haven't logged yet, and recent reviews from other users. Each row has a "see all" link to a full page.
-- Album pages: average rating, reviews, and you can rate individual tracks too
+- Album pages: big rating stars right under the title (rating it scrolls you down to write a review), reviews with replies, and you can rate individual tracks too
+- 30-second previews: pull the record out of its sleeve and it starts playing the album's most-listened track as the needle drops; click any track to hear it. Previews come from Deezer's public API, looked up when you press play (see `src/lib/previews.ts`)
+- The little record next to the logo plays a preview picked for you: an album you haven't logged yet, by an artist you liked or in your favourite genres (any album for visitors), in a small floating player
+- Follow other members from their profile; the homepage then shows "Your feed" with their latest ratings and reviews
 - A listening diary — every time you log an album it's timestamped, and you can log the same album more than once
 - A "want to listen" list
 - Public profile pages, with links to playlists you've made on Spotify/Deezer/Apple Music — either paste the link yourself, or connect your Spotify account and it'll pull your playlists in automatically (see [Connecting Spotify](#connecting-spotify-optional))
 - Artist pages listing their discography
-- Filtering and sorting on the full album catalog: by genre, by year, or by popularity
+- Filtering and sorting on the full album catalog: genre chips, year, release date (default), popularity, or a "shuffle" mode that draws a random page
 - A `discjockey` role: trusted users can add albums to the catalog by hand once they qualify (see [The discjockey role](#the-discjockey-role))
 
 ## Setting it up
@@ -46,6 +49,8 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
    Heads up: `db push` only works on a **blank** database. Once the schema's been applied once — either way — don't run `db push` again on that same project. `profiles.id` points at `auth.users`, a schema Prisma doesn't know about, and `db push` will refuse to proceed unless you tell it to manage the `auth` schema too. Don't do that — it'll try to manage (and potentially wipe) Supabase's own internal auth tables.
 
    Both options produce the exact same schema: the tables, the RLS policies (catalog and ratings are publicly readable, writes are locked to the owner), a trigger that creates a profile automatically on sign-up, and a handful of demo artists/albums so the app isn't empty on first run.
+
+   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows.
 
 4. Optional, but handy for testing: under **Authentication → Providers → Email**, turn off "Confirm email" so you can log in right after signing up without checking your inbox.
 
@@ -176,6 +181,7 @@ src/
     watchlist/              "want to listen" list
     profile/[username]/     public profile + playlist links
     api/spotify/            Spotify OAuth connect/callback routes
+    api/previews/           audio previews for an album, and the "play me something" suggestion
     login/ signup/          auth pages (full-page versions)
     @auth/                  the same pages as a modal over the current page (parallel + intercepting routes)
   components/              shared UI (star ratings, album cards, the horizontal scroll rows, playlist form...)
@@ -187,10 +193,12 @@ src/
     actions/library.ts      "listened" / "listen later" quick actions behind the album-cover buttons
     viewer-library.ts       the signed-in user's listened / listen-later album ids, loaded once by the root layout
     search-import.ts        imports albums from Deezer/iTunes when a search finds them missing
+    previews.ts             finds an album's 30-second previews on Deezer
     format.ts                formatting helpers
   proxy.ts                  refreshes the Supabase session on every request (this is middleware.ts, renamed in Next 16)
 supabase/
   schema.sql                full schema + RLS + demo data (setup option A)
+  migrations/               one-off additions for databases created before them
 prisma/
   schema.prisma              tables only, in Prisma (setup option B)
   rls-and-seed.sql           RLS + triggers + demo data for option B (everything Prisma can't express)

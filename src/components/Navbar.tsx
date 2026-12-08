@@ -4,6 +4,7 @@ import { getViewer } from "@/lib/viewer";
 import { signOut } from "@/lib/actions/auth";
 import { SearchBox } from "@/components/SearchBox";
 import { MobileMenu } from "@/components/MobileMenu";
+import { LogoVinyl } from "@/components/LogoVinyl";
 
 export async function Navbar() {
   const t = await getTranslations("Nav");
@@ -14,17 +15,14 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center gap-4 sm:gap-6 px-4 py-3.5">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <span
-            aria-hidden
-            className="vinyl h-6 w-6 shrink-0 transition-transform duration-700 group-hover:rotate-180"
-          >
-            <span className="vinyl-label bg-accent" />
-          </span>
-          <span className="font-display text-[1.55rem] leading-none">
+        {/* The record is its own button (plays a suggested preview); the
+            name is the link home. */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <LogoVinyl />
+          <Link href="/" className="font-display text-[1.55rem] leading-none">
             Vinyl<span className="italic text-accent">box</span>
-          </span>
-        </Link>
+          </Link>
+        </div>
 
         <nav className="hidden md:flex items-center gap-5 text-[11px] uppercase tracking-[0.18em] text-muted">
           <Link href="/albums" className="hover:text-foreground transition">

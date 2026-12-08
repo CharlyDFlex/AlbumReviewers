@@ -364,6 +364,68 @@ export type Database = {
           },
         ];
       };
+      review_replies: {
+        Row: {
+          id: string;
+          rating_id: string;
+          user_id: string;
+          body: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          rating_id: string;
+          user_id: string;
+          body: string;
+          created_at?: string;
+        };
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: "review_replies_rating_id_fkey";
+            columns: ["rating_id"];
+            isOneToOne: false;
+            referencedRelation: "album_ratings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "review_replies_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      follows: {
+        Row: {
+          follower_id: string;
+          followee_id: string;
+          created_at: string;
+        };
+        Insert: {
+          follower_id: string;
+          followee_id: string;
+          created_at?: string;
+        };
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: "follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "follows_followee_id_fkey";
+            columns: ["followee_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -394,6 +456,8 @@ export type TrackRating = Database["public"]["Tables"]["track_ratings"]["Row"];
 export type Listen = Database["public"]["Tables"]["listens"]["Row"];
 export type WatchlistEntry = Database["public"]["Tables"]["watchlist"]["Row"];
 export type Playlist = Database["public"]["Tables"]["playlists"]["Row"];
+export type ReviewReply = Database["public"]["Tables"]["review_replies"]["Row"];
+export type Follow = Database["public"]["Tables"]["follows"]["Row"];
 export type DiscjockeyRequest = Database["public"]["Tables"]["discjockey_requests"]["Row"];
 
 export type AlbumWithArtist = Album & { artist: Artist };

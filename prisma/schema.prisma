@@ -35,6 +35,9 @@ model Profile {
   playlists          Playlist[]
   spotifyConnection  SpotifyConnection?
   discjockeyRequests DiscjockeyRequest[]
+  reviewReplies      ReviewReply[]
+  following          Follow[]            @relation("follower")
+  followers          Follow[]            @relation("followee")
 
   @@map("profiles")
 }
@@ -105,6 +108,7 @@ model AlbumRating {
 
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
   album   Album   @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  replies ReviewReply[]
 
   @@unique([userId, albumId])
   @@index([albumId])
@@ -216,4 +220,34 @@ model DiscjockeyRequest {
 
   @@index([userId, createdAt(sort: Desc)])
   @@map("discjockey_requests")
+}
+
+/// A reply under a member's review. The body length check lives in
+/// rls-and-seed.sql.
+model ReviewReply {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ratingId  String   @map("rating_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  rating  AlbumRating @relation(fields: [ratingId], references: [id], onDelete: Cascade)
+  profile Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([ratingId, createdAt])
+  @@map("review_replies")
+}
+
+/// Member follower follows member followee.
+model Follow {
+  followerId String   @map("follower_id") @db.Uuid
+  followeeId String   @map("followee_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  follower Profile @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followee Profile @relation("followee", fields: [followeeId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followeeId])
+  @@index([followeeId])
+  @@map("follows")
 }

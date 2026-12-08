@@ -1,14 +1,14 @@
 {
   "Metadata": {
-    "title": "Vinylbox — a circle for discerning ears",
+    "title": "Vinylbox — your listening journal",
     "description": "Rate, review, and keep track of the albums you listen to — Letterboxd, but for music."
   },
   "Footer": {
-    "tagline": "For those who listen to an album start to finish, first groove to last.",
+    "tagline": "For people who like to play an album all the way through (and talk about it after).",
     "legalNotice": "Legal notice",
     "privacy": "Privacy",
     "terms": "Terms of use",
-    "motto": "Listening circle · Est. 2026"
+    "motto": "Listening journal · Since 2026"
   },
   "Nav": {
     "albums": "Albums",
@@ -26,28 +26,32 @@
     "placeholder": "Search for an album or artist..."
   },
   "Home": {
-    "heroTitle": "For those who <em>truly</em> listen.",
-    "heroSubtitle": "A listening journal for music lovers: rate every album and every track, log your listens, write reviews worth reading. No skipping here.",
-    "createAccount": "Join the circle",
-    "browseAlbums": "Browse the catalogue",
+    "heroTitle": "You’ve got good ears. <em>Keep track.</em>",
+    "heroSubtitle": "Rate your favourite albums and tracks, keep every listen in one place, share your reviews and see what others are playing.",
+    "createAccount": "Start my journal",
+    "browseAlbums": "Browse albums",
     "releasesThisMonth": "Recent releases",
     "seeAll": "See all",
     "noReleasesThisMonth": "No releases in the last few weeks yet.",
-    "mostListened": "The circle's most listened",
+    "mostListened": "Most listened on Vinylbox",
     "noRatedAlbumsYet": "No rated albums yet.",
     "discover": "Picked for you",
     "discoverSubtitle": "Albums still missing from your collection",
     "recentReviews": "Recent reviews",
     "reviewLine": "<user>{userName}</user> rated <album>{albumTitle}</album> · {artist}",
     "noReviewsYet": "No reviews yet.",
-    "heroEyebrow": "A private listening circle",
-    "heroFootnote": "No algorithm. No \"Chill vibes\" playlist. Just albums.",
-    "memberEyebrow": "Members' area",
-    "memberTitle": "Welcome back among the <em>connoisseurs</em>.",
+    "heroEyebrow": "Your listening journal",
+    "heroFootnote": "No \"Chill vibes\" playlist. Just albums, and people talking about them.",
+    "memberEyebrow": "Good to see you again",
+    "memberTitle": "What are we <em>playing</em> today?",
     "releasesEyebrow": "New arrivals · last {weeks} weeks",
-    "mostListenedEyebrow": "The pantheon",
-    "discoverEyebrow": "Private selection",
-    "reviewsEyebrow": "The journal"
+    "mostListenedEyebrow": "The essentials",
+    "discoverEyebrow": "Picked for you",
+    "reviewsEyebrow": "The journal",
+    "feedEyebrow": "People you follow",
+    "feed": "Your feed",
+    "feedEmpty": "The members you follow haven’t rated anything yet.",
+    "feedNoFollows": "Follow other members from their profile to see what they’re listening to here."
   },
   "Albums": {
     "allAlbums": "All albums",
@@ -57,7 +61,10 @@
     "next": "Next →",
     "pageOf": "Page {page} of {total}",
     "restocking": "We’re adding the records to our stock…",
-    "restockingHint": "Digging through the crates for “{query}”. Just a few seconds."
+    "restockingHint": "Digging through the crates for “{query}”. Just a few seconds.",
+    "genresLabel": "Genres",
+    "allGenresChip": "All",
+    "reshuffle": "Reshuffle"
   },
   "AlbumFilters": {
     "allGenres": "All genres",
@@ -69,7 +76,8 @@
     "filterByGenre": "Filter by genre",
     "filterByYear": "Filter by year",
     "sortBy": "Sort by",
-    "reset": "Reset"
+    "reset": "Reset",
+    "sortShuffle": "Shuffle"
   },
   "AlbumsThisMonth": {
     "title": "Recent releases",
@@ -101,7 +109,8 @@
     "reviews": "Reviews ({count})",
     "noReviewsForAlbum": "No reviews yet.",
     "playRecordLabel": "Take the record out of \"{title}\"",
-    "playRecordHint": "Click the sleeve to pull out the record"
+    "playRecordHint": "Click the sleeve to pull out the record",
+    "you": "(you)"
   },
   "Artist": {
     "noAlbumsForArtist": "No albums for this artist."
@@ -134,7 +143,9 @@
     "discjockeyEligible": "You meet the requirements to become a discjockey and add albums to the catalog.",
     "discjockeyMessagePlaceholder": "A note to support your request (optional)",
     "discjockeyRequestSubmit": "Request the discjockey role",
-    "discjockeyNotEligible": "To request the discjockey role, your account needs to be at least {days} days old with at least {reviews} written reviews (you have {reviewsDone})."
+    "discjockeyNotEligible": "To request the discjockey role, your account needs to be at least {days} days old with at least {reviews} written reviews (you have {reviewsDone}).",
+    "followers": "<n>{count}</n> {count, plural, one {follower} other {followers}}",
+    "followingCount": "<n>{count}</n> following"
   },
   "Login": {
     "title": "Log in",
@@ -142,8 +153,8 @@
     "password": "Password",
     "submit": "Enter",
     "noAccountYet": "Not a member yet?",
-    "signUp": "Join the circle",
-    "eyebrow": "Circle members",
+    "signUp": "Create an account",
+    "eyebrow": "Good to see you again",
     "subtitle": "Good to see you again. Your turntable is waiting.",
     "emailPlaceholder": "you@example.com",
     "passwordPlaceholder": "Your password",
@@ -151,7 +162,7 @@
     "or": "or"
   },
   "Signup": {
-    "title": "Join the circle",
+    "title": "Join Vinylbox",
     "username": "Username",
     "email": "Email address",
     "password": "Password",
@@ -248,11 +259,17 @@
     "sideB": "Side B",
     "loadingTracks": "Loading tracklist...",
     "noTracks": "No tracklist for this album.",
-    "viewAlbum": "View album page"
+    "viewAlbum": "View album page",
+    "lookingForPreview": "Looking for a preview…",
+    "noPreview": "No preview available for this album.",
+    "play": "Play the preview",
+    "pause": "Pause",
+    "previewBadge": "Preview",
+    "playPreviewOf": "Play a preview of {title}"
   },
   "AuthShell": {
-    "quote": "“An album is heard from the first groove to the last.”",
-    "quoteFooter": "Vinylbox · Listening circle",
+    "quote": "“A good album deserves to be heard all the way through.”",
+    "quoteFooter": "Vinylbox · Listening journal",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "close": "Close"
@@ -263,5 +280,38 @@
     "addWatchlist": "Listen later",
     "onWatchlist": "On your listen-later list — click to remove",
     "confirmUnlisten": "Remove “{title}” from your listens? This album’s entries will be deleted from your diary."
+  },
+  "Preview": {
+    "logoLabel": "Play a preview picked for you",
+    "play": "Play",
+    "pause": "Pause",
+    "another": "Another one",
+    "close": "Close the player",
+    "miniPlayerLabel": "Now playing",
+    "becauseArtist": "Because you like {artist}",
+    "becauseGenre": "For your {genre} side",
+    "randomPick": "Pulled from the crates"
+  },
+  "HeaderRating": {
+    "rateIt": "Rate this album",
+    "yourRating": "Your rating",
+    "savedWriteReview": "Rating saved. A few words for a review? ↓",
+    "saved": "Rating saved.",
+    "hint": "Click a star (left half = half a star)."
+  },
+  "ReviewReplies": {
+    "reply": "Reply",
+    "placeholder": "Your reply…",
+    "send": "Send",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Delete this reply?",
+    "error": "Couldn’t send your reply. Try again."
+  },
+  "Follow": {
+    "follow": "Follow",
+    "following": "Following",
+    "unfollow": "Unfollow"
   }
 }

@@ -2,8 +2,9 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { DEFAULT_SORT } from "@/lib/album-sort";
 
-const SORT_VALUES = ["title", "popular", "recent", "newest"] as const;
+const SORT_VALUES = ["recent", "popular", "newest", "shuffle", "title"] as const;
 
 export function AlbumFilters({
   genres,
@@ -21,6 +22,8 @@ export function AlbumFilters({
     if (value) params.set(key, value);
     else params.delete(key);
     params.delete("page");
+    params.delete("r");
+    if (key === "sort" && value === DEFAULT_SORT) params.delete("sort");
     router.push(`/albums?${params.toString()}`);
   }
 
@@ -32,6 +35,7 @@ export function AlbumFilters({
     popular: t("sortPopular"),
     recent: t("sortRecent"),
     newest: t("sortNewest"),
+    shuffle: t("sortShuffle"),
   };
 
   return (
@@ -65,7 +69,7 @@ export function AlbumFilters({
       </select>
 
       <select
-        value={searchParams.get("sort") ?? "title"}
+        value={searchParams.get("sort") ?? DEFAULT_SORT}
         onChange={(e) => updateParam("sort", e.target.value)}
         className={selectClass}
         aria-label={t("sortBy")}

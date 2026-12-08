@@ -1,14 +1,14 @@
 {
   "Metadata": {
-    "title": "Vinylbox — le cercle des oreilles exigeantes",
+    "title": "Vinylbox — ton carnet d’écoute",
     "description": "Note, review et suis les albums que tu écoutes — dans le style de Letterboxd, pour la musique."
   },
   "Footer": {
-    "tagline": "Pour celles et ceux qui écoutent un album en entier, du premier au dernier sillon.",
+    "tagline": "Pour celles et ceux qui aiment écouter un album en entier (et en parler après).",
     "legalNotice": "Mentions légales",
     "privacy": "Confidentialité",
     "terms": "CGU",
-    "motto": "Cercle d'écoute · Fondé en 2026"
+    "motto": "Carnet d’écoute · Depuis 2026"
   },
   "Nav": {
     "albums": "Albums",
@@ -26,28 +26,32 @@
     "placeholder": "Rechercher un album ou un artiste..."
   },
   "Home": {
-    "heroTitle": "Pour ceux qui écoutent <em>vraiment</em>.",
-    "heroSubtitle": "Un carnet d'écoute pour mélomanes : note chaque album et chaque morceau, consigne tes écoutes, écris des critiques dignes de ce nom. Ici, on ne zappe pas.",
-    "createAccount": "Rejoindre le cercle",
-    "browseAlbums": "Consulter le catalogue",
+    "heroTitle": "Tu as l’oreille. <em>Garde‑en la trace.</em>",
+    "heroSubtitle": "Note tes albums et tes morceaux préférés, retrouve tout ce que tu as écouté, partage tes critiques et découvre ce qu’écoutent les autres.",
+    "createAccount": "Créer mon carnet",
+    "browseAlbums": "Parcourir les albums",
     "releasesThisMonth": "Sorties récentes",
     "seeAll": "Voir tout",
     "noReleasesThisMonth": "Aucune sortie ces dernières semaines pour l’instant.",
-    "mostListened": "Les plus écoutés du cercle",
+    "mostListened": "Les plus écoutés sur Vinylbox",
     "noRatedAlbumsYet": "Aucun album noté pour l'instant.",
     "discover": "Choisis pour toi",
     "discoverSubtitle": "Des albums qui manquent encore à ta discothèque",
     "recentReviews": "Critiques récentes",
     "reviewLine": "<user>{userName}</user> a noté <album>{albumTitle}</album> · {artist}",
     "noReviewsYet": "Aucun avis pour l'instant.",
-    "heroEyebrow": "Cercle d'écoute privé",
-    "heroFootnote": "Pas d'algorithme. Pas de playlist « Ambiance ». Seulement des albums.",
-    "memberEyebrow": "Espace membre",
-    "memberTitle": "Bon retour parmi les <em>connaisseurs</em>.",
+    "heroEyebrow": "Ton carnet d’écoute",
+    "heroFootnote": "Pas de playlist « Ambiance ». Des albums, et des gens qui en parlent.",
+    "memberEyebrow": "Content de te revoir",
+    "memberTitle": "On écoute <em>quoi</em> aujourd’hui ?",
     "releasesEyebrow": "Nouveautés · {weeks} dernières semaines",
-    "mostListenedEyebrow": "Le panthéon",
-    "discoverEyebrow": "Sélection privée",
-    "reviewsEyebrow": "Le carnet"
+    "mostListenedEyebrow": "Les incontournables",
+    "discoverEyebrow": "Sélection perso",
+    "reviewsEyebrow": "Le carnet",
+    "feedEyebrow": "Tes abonnements",
+    "feed": "Ton fil",
+    "feedEmpty": "Les membres que tu suis n’ont encore rien noté.",
+    "feedNoFollows": "Suis d’autres membres depuis leur profil pour voir ici ce qu’ils écoutent."
   },
   "Albums": {
     "allAlbums": "Tous les albums",
@@ -57,7 +61,10 @@
     "next": "Suivant →",
     "pageOf": "Page {page} / {total}",
     "restocking": "Nous ajoutons les vinyles à notre stock…",
-    "restockingHint": "On fouille les bacs à la recherche de « {query} ». Quelques secondes de patience."
+    "restockingHint": "On fouille les bacs à la recherche de « {query} ». Quelques secondes de patience.",
+    "genresLabel": "Genres",
+    "allGenresChip": "Tout",
+    "reshuffle": "Remélanger"
   },
   "AlbumFilters": {
     "allGenres": "Tous les genres",
@@ -69,7 +76,8 @@
     "filterByGenre": "Filtrer par genre",
     "filterByYear": "Filtrer par année",
     "sortBy": "Trier par",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "sortShuffle": "Au hasard"
   },
   "AlbumsThisMonth": {
     "title": "Sorties récentes",
@@ -101,7 +109,8 @@
     "reviews": "Critiques ({count})",
     "noReviewsForAlbum": "Aucune critique pour l'instant.",
     "playRecordLabel": "Sortir le vinyle de « {title} »",
-    "playRecordHint": "Clique sur la pochette pour sortir le vinyle"
+    "playRecordHint": "Clique sur la pochette pour sortir le vinyle",
+    "you": "(toi)"
   },
   "Artist": {
     "noAlbumsForArtist": "Aucun album pour cet artiste."
@@ -134,7 +143,9 @@
     "discjockeyEligible": "Tu remplis les conditions pour devenir discjockey et ajouter des albums au catalogue.",
     "discjockeyMessagePlaceholder": "Un mot pour appuyer ta demande (optionnel)",
     "discjockeyRequestSubmit": "Demander à devenir discjockey",
-    "discjockeyNotEligible": "Pour demander le rôle discjockey, il faut un compte d'au moins {days} jours et au moins {reviews} critiques écrites (tu en as {reviewsDone})."
+    "discjockeyNotEligible": "Pour demander le rôle discjockey, il faut un compte d'au moins {days} jours et au moins {reviews} critiques écrites (tu en as {reviewsDone}).",
+    "followers": "<n>{count}</n> {count, plural, one {abonné} other {abonnés}}",
+    "followingCount": "<n>{count}</n> {count, plural, one {abonnement} other {abonnements}}"
   },
   "Login": {
     "title": "Se connecter",
@@ -142,8 +153,8 @@
     "password": "Mot de passe",
     "submit": "Entrer",
     "noAccountYet": "Pas encore membre ?",
-    "signUp": "Rejoindre le cercle",
-    "eyebrow": "Membres du cercle",
+    "signUp": "Créer un compte",
+    "eyebrow": "Content de te revoir",
     "subtitle": "Ravi de te revoir. Ta platine t’attend.",
     "emailPlaceholder": "ton.adresse@exemple.fr",
     "passwordPlaceholder": "Ton mot de passe",
@@ -151,7 +162,7 @@
     "or": "ou"
   },
   "Signup": {
-    "title": "Rejoindre le cercle",
+    "title": "Rejoindre Vinylbox",
     "username": "Nom d’utilisateur",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
@@ -248,11 +259,17 @@
     "sideB": "Face B",
     "loadingTracks": "Chargement de la tracklist...",
     "noTracks": "Pas de tracklist pour cet album.",
-    "viewAlbum": "Voir la fiche de l'album"
+    "viewAlbum": "Voir la fiche de l'album",
+    "lookingForPreview": "On cherche un extrait…",
+    "noPreview": "Pas d’extrait disponible pour cet album.",
+    "play": "Écouter l’extrait",
+    "pause": "Pause",
+    "previewBadge": "Extrait",
+    "playPreviewOf": "Écouter un extrait de {title}"
   },
   "AuthShell": {
-    "quote": "« Un album s’écoute du premier au dernier sillon. »",
-    "quoteFooter": "Vinylbox · Cercle d’écoute",
+    "quote": "« Un bon album, ça s’écoute en entier. »",
+    "quoteFooter": "Vinylbox · Carnet d’écoute",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
     "close": "Fermer"
@@ -263,5 +280,38 @@
     "addWatchlist": "À écouter plus tard",
     "onWatchlist": "Dans ta liste à écouter — cliquer pour retirer",
     "confirmUnlisten": "Retirer « {title} » de tes écoutes ? Les écoutes de cet album seront effacées de ton journal."
+  },
+  "Preview": {
+    "logoLabel": "Écouter un extrait choisi pour toi",
+    "play": "Lecture",
+    "pause": "Pause",
+    "another": "Un autre",
+    "close": "Fermer le lecteur",
+    "miniPlayerLabel": "Extrait en cours",
+    "becauseArtist": "Parce que tu aimes {artist}",
+    "becauseGenre": "Pour ton côté {genre}",
+    "randomPick": "Pioché dans les bacs"
+  },
+  "HeaderRating": {
+    "rateIt": "Note cet album",
+    "yourRating": "Ta note",
+    "savedWriteReview": "Note enregistrée. Un mot pour la critique ? ↓",
+    "saved": "Note enregistrée.",
+    "hint": "Clique sur une étoile (moitié gauche = demi-étoile)."
+  },
+  "ReviewReplies": {
+    "reply": "Répondre",
+    "placeholder": "Ta réponse…",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer cette réponse ?",
+    "error": "Impossible d’envoyer la réponse. Réessaie."
+  },
+  "Follow": {
+    "follow": "Suivre",
+    "following": "Abonné",
+    "unfollow": "Ne plus suivre"
   }
 }

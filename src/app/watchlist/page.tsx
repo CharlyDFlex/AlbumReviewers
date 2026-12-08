@@ -21,7 +21,7 @@ export default async function WatchlistPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">{t("title")}</h1>
-      <div className={ALBUM_GRID}>
+      <div className={`${ALBUM_GRID} album-grid-rise`}>
         {entries?.map((entry) => (
           <AlbumCard fluid key={entry.id} album={entry.album} />
         ))}

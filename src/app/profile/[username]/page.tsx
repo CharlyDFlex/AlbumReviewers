@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PlaylistForm } from "@/components/PlaylistForm";
 import { StarDisplay } from "@/components/StarDisplay";
 import { SubmitButton } from "@/components/SubmitButton";
+import { FollowButton } from "@/components/FollowButton";
 import { formatDate } from "@/lib/format";
 import { shouldSkipImageOptimization } from "@/lib/cover";
 import { INTL_TAGS } from "@/i18n/locales";
@@ -57,6 +58,9 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
     { data: playlists },
     connectionResult,
     discjockeyRequestResult,
+    { count: followerCount },
+    { count: followingCount },
+    viewerFollowsResult,
   ] = await Promise.all([
     supabase
       .from("listens")
@@ -91,6 +95,22 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
           .limit(1)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from("follows")
+      .select("*", { count: "exact", head: true })
+      .eq("followee_id", profile.id),
+    supabase
+      .from("follows")
+      .select("*", { count: "exact", head: true })
+      .eq("follower_id", profile.id),
+    user && !isOwnProfile
+      ? supabase
+          .from("follows")
+          .select("follower_id")
+          .eq("follower_id", user.id)
+          .eq("followee_id", profile.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
   const spotifyConnected = !!connectionResult.data;
   const pendingDiscjockeyRequest =
@@ -101,7 +121,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="h-16 w-16 rounded-full bg-surface border border-border flex items-center justify-center text-xl font-bold text-muted">
           {(profile.display_name || profile.username)[0]?.toUpperCase()}
         </div>
@@ -115,7 +135,30 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
             )}
           </h1>
           <p className="text-sm text-muted">@{profile.username}</p>
+          <p className="mt-1 flex gap-4 text-xs text-muted">
+            <span>
+              {t.rich("followers", {
+                count: followerCount ?? 0,
+                n: (chunks) => <strong className="font-semibold text-foreground">{chunks}</strong>,
+              })}
+            </span>
+            <span>
+              {t.rich("followingCount", {
+                count: followingCount ?? 0,
+                n: (chunks) => <strong className="font-semibold text-foreground">{chunks}</strong>,
+              })}
+            </span>
+          </p>
         </div>
+        {!isOwnProfile && (
+          <div className="ml-auto self-start">
+            <FollowButton
+              profileId={profile.id}
+              username={profile.username}
+              initialFollowing={!!viewerFollowsResult.data}
+            />
+          </div>
+        )}
       </div>
 
       {profile.bio && <p className="text-sm text-foreground/80">{profile.bio}</p>}

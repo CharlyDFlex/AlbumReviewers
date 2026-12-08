@@ -389,7 +389,44 @@ textarea {
   animation: player-backdrop-in 250ms ease-out;
 }
 
+/* ------------------------------------------------------------------ */
+/* Album grid: cards rise in one after another                         */
+/* ------------------------------------------------------------------ */
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.album-grid-rise > * {
+  animation: card-rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.album-grid-rise > :nth-child(2) { animation-delay: 40ms; }
+.album-grid-rise > :nth-child(3) { animation-delay: 80ms; }
+.album-grid-rise > :nth-child(4) { animation-delay: 120ms; }
+.album-grid-rise > :nth-child(5) { animation-delay: 160ms; }
+.album-grid-rise > :nth-child(6) { animation-delay: 200ms; }
+.album-grid-rise > :nth-child(7) { animation-delay: 240ms; }
+.album-grid-rise > :nth-child(8) { animation-delay: 280ms; }
+.album-grid-rise > :nth-child(9) { animation-delay: 320ms; }
+.album-grid-rise > :nth-child(10) { animation-delay: 360ms; }
+.album-grid-rise > :nth-child(11) { animation-delay: 400ms; }
+.album-grid-rise > :nth-child(n + 12) { animation-delay: 440ms; }
+
+/* Suggestion mini-player sliding up from the bottom. */
+@keyframes mini-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .album-grid-rise > * {
+    animation: none;
+  }
   .vinyl-spinning {
     animation: none;
   }

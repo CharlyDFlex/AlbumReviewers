@@ -89,6 +89,30 @@ export default async function HomePage() {
         .limit(8),
     ]);
 
+  // "Your feed": latest ratings and reviews from the members you follow.
+  let followsSomeone = false;
+  let feed: NonNullable<typeof recentReviews> = [];
+  if (user) {
+    const { data: follows } = await supabase
+      .from("follows")
+      .select("followee_id")
+      .eq("follower_id", user.id)
+      .limit(500);
+    const followeeIds = (follows ?? []).map((f) => f.followee_id);
+    followsSomeone = followeeIds.length > 0;
+    if (followsSomeone) {
+      const { data } = await supabase
+        .from("album_ratings")
+        .select(
+          "*, album:albums(*, artist:artists(*)), profile:profiles(username, display_name)",
+        )
+        .in("user_id", followeeIds)
+        .order("updated_at", { ascending: false })
+        .limit(6);
+      feed = data ?? [];
+    }
+  }
+
   let randomAlbums: (Album & { artist: Pick<Artist, "id" | "name"> })[] = [];
   if (user) {
     const { data: randomRows } = await supabase.rpc("random_unlistened_albums", {
@@ -110,6 +134,64 @@ export default async function HomePage() {
   }
 
   const emphasis = (chunks: ReactNode) => <em className="text-accent">{chunks}</em>;
+
+  // One review / rating line, used by "Your feed" and "Recent reviews".
+  const renderReview = (r: NonNullable<typeof recentReviews>[number]) => (
+      <article key={r.id} className="flex items-start gap-4">
+        <Link href={`/albums/${r.album.id}`} className="shrink-0">
+          {r.album.cover_url ? (
+            <div className="relative h-20 w-20 overflow-hidden rounded-sm shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+              <Image
+                src={r.album.cover_url}
+                alt={r.album.title}
+                fill
+                sizes="80px"
+                unoptimized={shouldSkipImageOptimization(r.album.cover_url)}
+                className="object-cover"
+              />
+            </div>
+          ) : (
+            <div className="h-20 w-20 rounded-sm bg-surface border border-border" />
+          )}
+        </Link>
+        <div className="min-w-0 flex-1">
+          {r.review && (
+            <p className="font-display text-lg italic leading-snug text-foreground/95 line-clamp-3">
+              « {r.review} »
+            </p>
+          )}
+          <p className="mt-2 text-xs text-muted">
+            {t.rich("reviewLine", {
+              userName: r.profile.display_name || r.profile.username,
+              albumTitle: r.album.title,
+              artist: r.album.artist.name,
+              user: (chunks) => (
+                <Link
+                  href={`/profile/${r.profile.username}`}
+                  className="font-medium text-foreground hover:text-accent"
+                >
+                  {chunks}
+                </Link>
+              ),
+              album: (chunks) => (
+                <Link
+                  href={`/albums/${r.album.id}`}
+                  className="font-medium text-foreground hover:text-accent"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+          <div className="mt-1 flex items-center gap-3">
+            <StarDisplay rating={r.rating} size="text-xs" />
+            <span className="text-[11px] text-muted/70">
+              {formatDate(r.updated_at, intlLocale)}
+            </span>
+          </div>
+        </div>
+      </article>
+  );
   let sectionIndex = 0;
 
   return (
@@ -145,6 +227,23 @@ export default async function HomePage() {
           <h1 className="text-4xl sm:text-5xl leading-tight">
             {t.rich("memberTitle", { em: emphasis })}
           </h1>
+        </section>
+      )}
+
+      {user && (
+        <section>
+          <SectionHeader
+            index={++sectionIndex}
+            eyebrow={t("feedEyebrow")}
+            title={t("feed")}
+          />
+          {feed.length > 0 ? (
+            <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">{feed.map(renderReview)}</div>
+          ) : (
+            <p className="text-muted text-sm italic">
+              {followsSomeone ? t("feedEmpty") : t("feedNoFollows")}
+            </p>
+          )}
         </section>
       )}
 
@@ -207,62 +306,7 @@ export default async function HomePage() {
           title={t("recentReviews")}
         />
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
-          {recentReviews?.map((r) => (
-            <article key={r.id} className="flex items-start gap-4">
-              <Link href={`/albums/${r.album.id}`} className="shrink-0">
-                {r.album.cover_url ? (
-                  <div className="relative h-20 w-20 overflow-hidden rounded-sm shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
-                    <Image
-                      src={r.album.cover_url}
-                      alt={r.album.title}
-                      fill
-                      sizes="80px"
-                      unoptimized={shouldSkipImageOptimization(r.album.cover_url)}
-                      className="object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="h-20 w-20 rounded-sm bg-surface border border-border" />
-                )}
-              </Link>
-              <div className="min-w-0 flex-1">
-                {r.review && (
-                  <p className="font-display text-lg italic leading-snug text-foreground/95 line-clamp-3">
-                    « {r.review} »
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-muted">
-                  {t.rich("reviewLine", {
-                    userName: r.profile.display_name || r.profile.username,
-                    albumTitle: r.album.title,
-                    artist: r.album.artist.name,
-                    user: (chunks) => (
-                      <Link
-                        href={`/profile/${r.profile.username}`}
-                        className="font-medium text-foreground hover:text-accent"
-                      >
-                        {chunks}
-                      </Link>
-                    ),
-                    album: (chunks) => (
-                      <Link
-                        href={`/albums/${r.album.id}`}
-                        className="font-medium text-foreground hover:text-accent"
-                      >
-                        {chunks}
-                      </Link>
-                    ),
-                  })}
-                </p>
-                <div className="mt-1 flex items-center gap-3">
-                  <StarDisplay rating={r.rating} size="text-xs" />
-                  <span className="text-[11px] text-muted/70">
-                    {formatDate(r.updated_at, intlLocale)}
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))}
+          {recentReviews?.map(renderReview)}
           {recentReviews?.length === 0 && (
             <p className="text-muted text-sm italic">{t("noReviewsYet")}</p>
           )}

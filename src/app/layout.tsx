@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { Navbar } from "@/components/Navbar";
 import { RouteMemory } from "@/components/RouteMemory";
+import { PreviewPlayerProvider } from "@/components/PreviewPlayerProvider";
 import { LibraryProvider } from "@/components/LibraryProvider";
 import { getViewerLibrary } from "@/lib/viewer-library";
 import "./globals.css";
@@ -51,6 +52,7 @@ export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
           <LibraryProvider {...library}>
+          <PreviewPlayerProvider>
           <Navbar />
           <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8">
             {children}
@@ -76,6 +78,7 @@ export default async function RootLayout({ children, auth }: LayoutProps<"/">) {
           <Suspense fallback={null}>
             <RouteMemory />
           </Suspense>
+          </PreviewPlayerProvider>
           </LibraryProvider>
         </NextIntlClientProvider>
         {/* Vercel Web Analytics (page views); inert outside Vercel. */}

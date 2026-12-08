@@ -1,10 +1,12 @@
+import { ALBUM_GRID } from "@/components/AlbumCard";
+
 export function SkeletonBlock({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-surface ${className}`} />;
 }
 
-function SkeletonAlbumCard() {
+function SkeletonAlbumCard({ fluid = false }: { fluid?: boolean }) {
   return (
-    <div className="flex shrink-0 flex-col gap-2 w-36 sm:w-40">
+    <div className={`flex shrink-0 flex-col gap-2 ${fluid ? "w-full pr-3" : "w-36 sm:w-40"}`}>
       <SkeletonBlock className="aspect-square w-full rounded-md" />
       <SkeletonBlock className="h-4 w-3/4" />
       <SkeletonBlock className="h-3 w-1/2" />
@@ -24,9 +26,9 @@ export function SkeletonAlbumRow({ count = 6 }: { count?: number }) {
 
 export function SkeletonAlbumGrid({ count = 24 }: { count?: number }) {
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className={ALBUM_GRID}>
       {Array.from({ length: count }).map((_, i) => (
-        <SkeletonAlbumCard key={i} />
+        <SkeletonAlbumCard key={i} fluid />
       ))}
     </div>
   );

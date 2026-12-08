@@ -115,3 +115,60 @@ export async function toggleWatchlist(formData: FormData) {
   revalidatePath("/watchlist");
   revalidatePath("/");
 }
+
+type ActionResult = { ok: true } | { ok: false };
+
+// The stars at the top of the album page: saves only the rating, leaving any
+// review text as it is.
+export async function rateAlbumStars(albumId: string, value: number | null): Promise<ActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false };
+  const rating = value == null ? null : parseRating(String(value));
+
+  const { error } = await supabase
+    .from("album_ratings")
+    .upsert({ user_id: user.id, album_id: albumId, rating }, { onConflict: "user_id,album_id" });
+  if (error) return { ok: false };
+
+  revalidatePath(`/albums/${albumId}`);
+  revalidatePath("/");
+  revalidatePath("/profile", "layout");
+  return { ok: true };
+}
+
+export async function replyToReview(
+  ratingId: string,
+  albumId: string,
+  body: string,
+): Promise<ActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const text = body.trim();
+  if (!user || text.length === 0 || text.length > 2000) return { ok: false };
+
+  const { error } = await supabase
+    .from("review_replies")
+    .insert({ rating_id: ratingId, user_id: user.id, body: text });
+  if (error) return { ok: false };
+
+  revalidatePath(`/albums/${albumId}`);
+  return { ok: true };
+}
+
+export async function deleteReply(replyId: string, albumId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false };
+
+  // RLS only lets authors delete their own replies; the user_id filter says so too.
+  await supabase.from("review_replies").delete().eq("id", replyId).eq("user_id", user.id);
+  revalidatePath(`/albums/${albumId}`);
+  return { ok: true };
+}

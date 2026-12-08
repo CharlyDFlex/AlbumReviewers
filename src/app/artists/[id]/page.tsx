@@ -22,7 +22,7 @@ export default async function ArtistPage(props: PageProps<"/artists/[id]">) {
   return (
     <div>
       <h1 className="text-4xl sm:text-5xl leading-tight mb-6">{artist.name}</h1>
-      <div className={ALBUM_GRID}>
+      <div className={`${ALBUM_GRID} album-grid-rise`}>
         {albums?.map((album) => (
           <AlbumCard fluid key={album.id} album={album} avgRating={album.avg_rating} />
         ))}

@@ -10,6 +10,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { formatDate, formatYear, average } from "@/lib/format";
 import { AlbumSleeve } from "@/components/AlbumSleeve";
 import { PlayRecordButton } from "@/components/PlayRecordButton";
+import { HeaderRating, MyRatingProvider, REVIEW_SECTION_ID } from "@/components/MyAlbumRating";
+import { ReviewReplies, type ReplyView } from "@/components/ReviewReplies";
 import { INTL_TAGS } from "@/i18n/locales";
 import { logListen, deleteListen, toggleWatchlist } from "@/app/albums/[id]/actions";
 
@@ -71,9 +73,33 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
     .filter((r): r is number => r != null);
   const avgAlbumRating = average(ratedValues);
   const myRating = user ? ratings?.find((r) => r.user_id === user.id) ?? null : null;
-  const otherReviews = (ratings ?? []).filter(
-    (r) => r.review && (!user || r.user_id !== user.id),
-  );
+  // Every written review, the viewer's own included (so they see the
+  // replies it got).
+  const reviews = (ratings ?? []).filter((r) => r.review);
+
+  // Before the 2026-12-08 migration the table doesn't exist: the query then
+  // fails and the page simply shows no replies.
+  const { data: replyRows } =
+    reviews.length > 0
+      ? await supabase
+          .from("review_replies")
+          .select("*, profile:profiles(username, display_name)")
+          .in("rating_id", reviews.map((r) => r.id))
+          .order("created_at")
+      : { data: [] };
+  const repliesByRating = new Map<string, ReplyView[]>();
+  for (const reply of replyRows ?? []) {
+    const list = repliesByRating.get(reply.rating_id) ?? [];
+    list.push({
+      id: reply.id,
+      body: reply.body,
+      userId: reply.user_id,
+      username: reply.profile.username,
+      displayName: reply.profile.display_name,
+      dateLabel: formatDate(reply.created_at, intlLocale),
+    });
+    repliesByRating.set(reply.rating_id, list);
+  }
 
   const trackRatingsByTrack = new Map<
     string,
@@ -88,6 +114,12 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
   }
 
   return (
+    <MyRatingProvider
+      albumId={album.id}
+      signedIn={!!user}
+      initialRating={myRating?.rating ?? null}
+      initialReview={myRating?.review ?? null}
+    >
     <div className="flex flex-col gap-8">
       <div className="flex flex-col sm:flex-row gap-6">
         <div className="w-52 shrink-0 mx-auto sm:mx-0">
@@ -130,6 +162,10 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
             <span className="text-sm text-muted">
               {t("ratingsCount", { count: ratedValues.length })}
             </span>
+          </div>
+
+          <div>
+            <HeaderRating />
           </div>
 
           {album.description && (
@@ -240,22 +276,18 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
       </section>
 
       {user && (
-        <section>
+        <section id={REVIEW_SECTION_ID} className="scroll-mt-24">
           <h2 className="text-2xl mb-2">{t("yourReview")}</h2>
-          <AlbumRatingForm
-            albumId={album.id}
-            initialRating={myRating?.rating ?? null}
-            initialReview={myRating?.review ?? null}
-          />
+          <AlbumRatingForm />
         </section>
       )}
 
       <section>
         <h2 className="text-2xl mb-2">
-          {t("reviews", { count: otherReviews.length })}
+          {t("reviews", { count: reviews.length })}
         </h2>
         <div className="flex flex-col gap-4">
-          {otherReviews.map((r) => (
+          {reviews.map((r) => (
             <article
               key={r.id}
               className="rounded-lg border border-border bg-surface p-4"
@@ -266,6 +298,9 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
                   className="font-medium hover:text-accent transition"
                 >
                   {r.profile.display_name || r.profile.username}
+                  {user && r.user_id === user.id && (
+                    <span className="ml-2 text-xs font-normal text-muted">{t("you")}</span>
+                  )}
                 </Link>
                 <StarDisplay rating={r.rating} size="text-sm" />
               </div>
@@ -275,13 +310,20 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
               <p className="mt-2 text-xs text-muted">
                 {formatDate(r.updated_at, intlLocale)}
               </p>
+              <ReviewReplies
+                ratingId={r.id}
+                albumId={album.id}
+                replies={repliesByRating.get(r.id) ?? []}
+                viewerId={user?.id ?? null}
+              />
             </article>
           ))}
-          {otherReviews.length === 0 && (
+          {reviews.length === 0 && (
             <p className="text-muted text-sm">{t("noReviewsForAlbum")}</p>
           )}
         </div>
       </section>
     </div>
+    </MyRatingProvider>
   );
 }

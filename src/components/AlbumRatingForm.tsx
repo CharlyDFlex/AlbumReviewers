@@ -3,20 +3,13 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { StarRatingInput } from "@/components/StarRatingInput";
+import { REVIEW_TEXTAREA_ID, useMyRating } from "@/components/MyAlbumRating";
 import { rateAlbum } from "@/app/albums/[id]/actions";
 
-export function AlbumRatingForm({
-  albumId,
-  initialRating,
-  initialReview,
-}: {
-  albumId: string;
-  initialRating: number | null;
-  initialReview: string | null;
-}) {
+export function AlbumRatingForm() {
   const t = useTranslations("AlbumRatingForm");
-  const [rating, setRating] = useState<number | null>(initialRating);
-  const [review, setReview] = useState(initialReview ?? "");
+  // Shared with the stars at the top of the page.
+  const { albumId, rating, setRating, review, setReview } = useMyRating();
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
 
@@ -38,11 +31,12 @@ export function AlbumRatingForm({
       onSubmit={handleSubmit}
       className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium">{t("yourRating")}</span>
         <StarRatingInput value={rating} onChange={setRating} />
       </div>
       <textarea
+        id={REVIEW_TEXTAREA_ID}
         value={review}
         onChange={(e) => setReview(e.target.value)}
         placeholder={t("reviewPlaceholder")}

@@ -11,6 +11,8 @@ import { StreamingLinks } from "@/components/StreamingLinks";
 import { shouldSkipImageOptimization } from "@/lib/cover";
 import { formatDuration, formatYear } from "@/lib/format";
 import type { Track } from "@/lib/supabase/types";
+import { topTrackIndex, type PreviewTrack } from "@/lib/previews";
+import { PauseIcon, PlayIcon, usePreviewPlayer } from "@/components/PreviewPlayerProvider";
 
 export type PlayerAlbum = {
   id: string;
@@ -44,6 +46,16 @@ const CLOSE_STEPS: [Phase, number][] = [
 ];
 const CLOSE_DONE_MS = 1900;
 
+// Loose title match between our tracklist and Deezer's.
+function normalizeTitle(title: string) {
+  return title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s*[([].*?[)\]]/g, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+
 function prefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
@@ -68,6 +80,16 @@ export function VinylPlayer({
   const tracks = initialTracks ?? fetchedTracks;
   const timers = useRef<number[]>([]);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const player = usePreviewPlayer();
+  const { play: playPreview, stop: stopPreview } = player;
+  // null while loading, [] when Deezer has nothing for this album.
+  const [previews, setPreviews] = useState<PreviewTrack[] | null>(null);
+  const autoStarted = useRef(false);
+  const isMine = player.nowPlaying?.origin === "record" && player.nowPlaying.album.id === album.id;
+  const isMineRef = useRef(isMine);
+  useEffect(() => {
+    isMineRef.current = isMine;
+  }, [isMine]);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -93,6 +115,8 @@ export function VinylPlayer({
   }, [runSteps]);
 
   const close = useCallback(() => {
+    // Putting the record back stops the music.
+    if (isMineRef.current) stopPreview();
     // Second request while already closing (impatient Esc) → close now.
     if (closing || prefersReducedMotion()) {
       clearTimers();
@@ -102,7 +126,7 @@ export function VinylPlayer({
     setClosing(true);
     runSteps(CLOSE_STEPS);
     timers.current.push(window.setTimeout(onClose, CLOSE_DONE_MS));
-  }, [closing, onClose, runSteps]);
+  }, [closing, onClose, runSteps, stopPreview]);
 
   // Esc to close, lock page scroll, move focus into the dialog and give it
   // back to whatever opened it afterwards.
@@ -122,6 +146,45 @@ export function VinylPlayer({
       previouslyFocused?.focus?.();
     };
   }, [close]);
+
+  // Look up the 30-second previews while the sleeve opens.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/previews/album/${album.id}`)
+      .then((res) => (res.ok ? res.json() : { tracks: [] }))
+      .then(
+        (data: { tracks: PreviewTrack[] }) => {
+          if (!cancelled) setPreviews(data.tracks ?? []);
+        },
+        () => {
+          if (!cancelled) setPreviews([]);
+        },
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [album.id]);
+
+  // The needle drops → the music starts.
+  useEffect(() => {
+    if (phase !== "playing" || closing || autoStarted.current || !previews?.length) return;
+    autoStarted.current = true;
+    playPreview({
+      album: { id: album.id, title: album.title, artistName: album.artistName, coverUrl: album.coverUrl },
+      tracks: previews,
+      // Start on the album's most listened track.
+      index: topTrackIndex(previews),
+      origin: "record",
+    });
+  }, [phase, closing, previews, playPreview, album]);
+
+  // Closed some other way (navigation): don't leave it playing.
+  useEffect(
+    () => () => {
+      if (isMineRef.current) stopPreview();
+    },
+    [stopPreview],
+  );
 
   // Fetch the tracklist if the caller didn't hand it over.
   useEffect(() => {
@@ -155,6 +218,32 @@ export function VinylPlayer({
         ].filter((side) => side.tracks.length > 0)
       : [];
   const year = formatYear(album.releaseDate);
+
+  const previewIndexFor = (track: PlayerTrack) => {
+    if (!previews?.length) return -1;
+    const byTitle = previews.findIndex((p) => normalizeTitle(p.title) === normalizeTitle(track.title));
+    if (byTitle !== -1) return byTitle;
+    return previews.findIndex((p) => p.position === track.track_number);
+  };
+  const currentIndex = isMine ? player.nowPlaying!.index : -1;
+  const currentPreview = currentIndex >= 0 ? previews?.[currentIndex] : undefined;
+  const hasPreviews = !!previews?.length;
+  // Paused music → the record stops too.
+  const spinning = phase === "playing" && (!hasPreviews || !isMine || player.playing);
+
+  function playFrom(index: number) {
+    if (!previews) return;
+    if (isMine && currentIndex === index) {
+      player.toggle();
+      return;
+    }
+    playPreview({
+      album: { id: album.id, title: album.title, artistName: album.artistName, coverUrl: album.coverUrl },
+      tracks: previews,
+      index,
+      origin: "record",
+    });
+  }
 
   return createPortal(
     <div
@@ -192,7 +281,7 @@ export function VinylPlayer({
               <VinylDisc
                 coverUrl={album.coverUrl}
                 title={album.title}
-                spinning={phase === "playing"}
+                spinning={spinning}
                 sizes="120px"
                 className="h-full w-full"
               />
@@ -262,6 +351,41 @@ export function VinylPlayer({
             </p>
           </div>
 
+          <div className="mx-auto mt-5 max-w-md">
+            {previews === null ? (
+              <p className="text-center text-xs text-muted">{t("lookingForPreview")}</p>
+            ) : !hasPreviews ? (
+              <p className="text-center text-xs text-muted">{t("noPreview")}</p>
+            ) : (
+              <div className="flex items-center gap-3 rounded-full border border-border bg-surface/80 py-1.5 pl-1.5 pr-4">
+                <button
+                  type="button"
+                  onClick={() => (isMine ? player.toggle() : playFrom(topTrackIndex(previews)))}
+                  aria-label={isMine && player.playing ? t("pause") : t("play")}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-black hover:bg-accent-hover transition cursor-pointer ${
+                    player.blocked && isMine ? "animate-pulse" : ""
+                  }`}
+                >
+                  {isMine && player.playing ? <PauseIcon /> : <PlayIcon />}
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm">
+                    {currentPreview?.title ?? previews[topTrackIndex(previews)].title}
+                  </p>
+                  <div className="mt-1 h-0.5 rounded bg-border">
+                    <div
+                      className="h-full rounded bg-accent transition-[width] duration-300 ease-linear"
+                      style={{ width: `${isMine ? player.progress * 100 : 0}%` }}
+                    />
+                  </div>
+                </div>
+                <span className="shrink-0 text-[10px] uppercase tracking-widest text-muted">
+                  {t("previewBadge")}
+                </span>
+              </div>
+            )}
+          </div>
+
           <div className="mt-4 flex flex-col items-center gap-2">
             <p className="text-xs text-muted">{t("listenOn")}</p>
             <StreamingLinks artist={album.artistName} title={album.title} />
@@ -280,17 +404,43 @@ export function VinylPlayer({
                       {side.label}
                     </p>
                     <ol className="flex flex-col gap-1 text-sm">
-                      {side.tracks.map((track) => (
-                        <li key={track.id} className="flex gap-3">
-                          <span className="w-5 shrink-0 text-right tabular-nums text-muted">
-                            {track.track_number}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate">{track.title}</span>
-                          <span className="shrink-0 tabular-nums text-muted">
-                            {formatDuration(track.duration_seconds)}
-                          </span>
-                        </li>
-                      ))}
+                      {side.tracks.map((track) => {
+                        const index = previewIndexFor(track);
+                        const current = index !== -1 && index === currentIndex;
+                        const row = (
+                          <>
+                            <span className="w-5 shrink-0 text-right tabular-nums text-muted">
+                              {current && player.playing ? (
+                                <span className="text-accent">♪</span>
+                              ) : (
+                                track.track_number
+                              )}
+                            </span>
+                            <span className={`min-w-0 flex-1 truncate ${current ? "text-accent" : ""}`}>
+                              {track.title}
+                            </span>
+                            <span className="shrink-0 tabular-nums text-muted">
+                              {formatDuration(track.duration_seconds)}
+                            </span>
+                          </>
+                        );
+                        return (
+                          <li key={track.id}>
+                            {index === -1 ? (
+                              <div className="flex gap-3">{row}</div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => playFrom(index)}
+                                title={t("playPreviewOf", { title: track.title })}
+                                className="-mx-1 flex w-[calc(100%+0.5rem)] gap-3 rounded px-1 text-left hover:bg-surface-hover transition cursor-pointer"
+                              >
+                                {row}
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ol>
                   </div>
                 ))}

@@ -135,3 +135,36 @@ export async function requestDiscjockey(formData: FormData) {
 
   revalidatePath("/profile", "layout");
 }
+
+// Follow / unfollow another member. Returns signedOut so the button can send
+// visitors to the login modal instead of a full redirect.
+export async function setFollowing(
+  profileId: string,
+  username: string,
+  follow: boolean,
+): Promise<{ ok: true } | { ok: false; reason: "signedOut" | "failed" }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, reason: "signedOut" };
+  if (user.id === profileId) return { ok: false, reason: "failed" };
+
+  const { error } = follow
+    ? await supabase
+        .from("follows")
+        .upsert(
+          { follower_id: user.id, followee_id: profileId },
+          { onConflict: "follower_id,followee_id", ignoreDuplicates: true },
+        )
+    : await supabase
+        .from("follows")
+        .delete()
+        .eq("follower_id", user.id)
+        .eq("followee_id", profileId);
+  if (error) return { ok: false, reason: "failed" };
+
+  revalidatePath(`/profile/${username}`);
+  revalidatePath("/");
+  return { ok: true };
+}
