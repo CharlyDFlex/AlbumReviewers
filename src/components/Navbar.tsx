@@ -15,13 +15,13 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center gap-4 sm:gap-6 px-4 py-3.5">
-        {/* The record is its own button (plays a suggested preview); the
-            name is the link home. */}
-        <div className="flex shrink-0 items-center gap-2.5">
-          <LogoVinyl />
+        {/* The name is the link home; the pill next to it plays a
+            suggested preview. */}
+        <div className="flex shrink-0 items-center gap-3">
           <Link href="/" className="font-display text-[1.55rem] leading-none">
             Vinyl<span className="italic text-accent">box</span>
           </Link>
+          <LogoVinyl />
         </div>
 
         <nav className="hidden md:flex items-center gap-5 text-[11px] uppercase tracking-[0.18em] text-muted">

@@ -283,6 +283,9 @@
   },
   "Preview": {
     "logoLabel": "Play a preview picked for you",
+    "logoCta": "Play me something",
+    "logoPlaying": "Now playing",
+    "logoLoading": "Digging…",
     "play": "Play",
     "pause": "Pause",
     "another": "Another one",

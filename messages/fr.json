@@ -283,6 +283,9 @@
   },
   "Preview": {
     "logoLabel": "Écouter un extrait choisi pour toi",
+    "logoCta": "Un son pour toi",
+    "logoPlaying": "En écoute",
+    "logoLoading": "Je cherche…",
     "play": "Lecture",
     "pause": "Pause",
     "another": "Un autre",
