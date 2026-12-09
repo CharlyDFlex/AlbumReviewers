@@ -91,8 +91,8 @@ model Track {
   album        Album         @relation(fields: [albumId], references: [id], onDelete: Cascade)
   trackRatings TrackRating[]
 
+  // Also serves lookups by albumId alone (leading column): no extra index.
   @@unique([albumId, trackNumber])
-  @@index([albumId])
   @@map("tracks")
 }
 
@@ -110,9 +110,9 @@ model AlbumRating {
   album   Album   @relation(fields: [albumId], references: [id], onDelete: Cascade)
   replies ReviewReply[]
 
+  // Also serves lookups by userId alone (leading column): no extra index.
   @@unique([userId, albumId])
   @@index([albumId])
-  @@index([userId])
   @@map("album_ratings")
 }
 
@@ -159,8 +159,8 @@ model Watchlist {
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
   album   Album   @relation(fields: [albumId], references: [id], onDelete: Cascade)
 
+  // Also serves lookups by userId alone (leading column): no extra index.
   @@unique([userId, albumId])
-  @@index([userId])
   @@map("watchlist")
 }
 

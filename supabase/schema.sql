@@ -161,16 +161,16 @@ create table if not exists public.discjockey_requests (
 create unique index if not exists discjockey_requests_one_pending_per_user
   on public.discjockey_requests (user_id) where status = 'pending';
 
+-- No separate index on tracks (album_id), album_ratings (user_id) or
+-- watchlist (user_id): the unique constraints on (album_id, track_number)
+-- and (user_id, album_id) start with those columns and already serve them.
 create index if not exists albums_artist_id_idx on public.albums (artist_id);
 create index if not exists albums_created_at_idx on public.albums (created_at desc);
 create index if not exists albums_genre_idx on public.albums (genre);
-create index if not exists tracks_album_id_idx on public.tracks (album_id);
 create index if not exists album_ratings_album_id_idx on public.album_ratings (album_id);
-create index if not exists album_ratings_user_id_idx on public.album_ratings (user_id);
 create index if not exists track_ratings_track_id_idx on public.track_ratings (track_id);
 create index if not exists listens_user_id_idx on public.listens (user_id, listened_at desc);
 create index if not exists listens_album_id_idx on public.listens (album_id);
-create index if not exists watchlist_user_id_idx on public.watchlist (user_id);
 create index if not exists playlists_user_id_idx on public.playlists (user_id, created_at desc);
 create index if not exists discjockey_requests_user_id_idx on public.discjockey_requests (user_id, created_at desc);
 

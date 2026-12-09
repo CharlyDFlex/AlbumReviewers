@@ -50,7 +50,7 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 
    Both options produce the exact same schema: the tables, the RLS policies (catalog and ratings are publicly readable, writes are locked to the owner), a trigger that creates a profile automatically on sign-up, and a handful of demo artists/albums so the app isn't empty on first run.
 
-   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows.
+   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows. Created before 9 December 2026? Also run [`supabase/migrations/20261209_drop_redundant_indexes.sql`](supabase/migrations/20261209_drop_redundant_indexes.sql): it drops three indexes that duplicate unique constraints, to save space.
 
 4. Optional, but handy for testing: under **Authentication → Providers → Email**, turn off "Confirm email" so you can log in right after signing up without checking your inbox.
 
