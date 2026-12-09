@@ -7,19 +7,14 @@ import { PlaylistForm } from "@/components/PlaylistForm";
 import { StarDisplay } from "@/components/StarDisplay";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FollowButton } from "@/components/FollowButton";
+import { TopFive, type TopFiveAlbum } from "@/components/TopFive";
 import { formatDate } from "@/lib/format";
 import { shouldSkipImageOptimization } from "@/lib/cover";
 import { INTL_TAGS } from "@/i18n/locales";
 import {
-  DISCJOCKEY_MIN_ACCOUNT_AGE_DAYS,
-  DISCJOCKEY_MIN_REVIEWS,
-  getDiscjockeyEligibility,
-} from "@/lib/discjockey";
-import {
   deletePlaylist,
   disconnectSpotify,
   importSpotifyPlaylists,
-  requestDiscjockey,
 } from "@/app/profile/[username]/actions";
 
 // Proper nouns — not translated.
@@ -34,6 +29,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
   const locale = await getLocale();
   const intlLocale = INTL_TAGS[locale];
   const { username } = await props.params;
+  const { apercu } = await props.searchParams;
   const supabase = await createClient();
 
   const {
@@ -49,18 +45,21 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
   if (!profile) notFound();
 
   const isOwnProfile = user?.id === profile.id;
-
-  const canRequestDiscjockey = isOwnProfile && profile.role !== "discjockey";
+  // "?apercu=1" on your own profile: the page exactly as visitors see it,
+  // without any of the owner-only tools.
+  const previewing = isOwnProfile && apercu === "1";
+  const ownerView = isOwnProfile && !previewing;
 
   const [
     { data: listens, count: listenCount },
     { data: reviews, count: ratingCount },
     { data: playlists },
     connectionResult,
-    discjockeyRequestResult,
     { count: followerCount },
     { count: followingCount },
     viewerFollowsResult,
+    { data: favorites },
+    { data: topRated },
   ] = await Promise.all([
     supabase
       .from("listens")
@@ -79,20 +78,11 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
       .select("*")
       .eq("user_id", profile.id)
       .order("created_at", { ascending: false }),
-    isOwnProfile
+    ownerView
       ? supabase
           .from("spotify_connections")
           .select("user_id")
           .eq("user_id", profile.id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-    canRequestDiscjockey
-      ? supabase
-          .from("discjockey_requests")
-          .select("status, created_at")
-          .eq("user_id", profile.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
           .maybeSingle()
       : Promise.resolve({ data: null }),
     supabase
@@ -111,16 +101,54 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
           .eq("followee_id", profile.id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from("favorite_albums")
+      .select("position, album:albums(id, title, cover_url, artist:artists(name))")
+      .eq("user_id", profile.id)
+      .order("position"),
+    // Quick picks for the Top 5 editor: your best-rated albums.
+    ownerView
+      ? supabase
+          .from("album_ratings")
+          .select("album:albums(id, title, cover_url, artist:artists(name))")
+          .eq("user_id", profile.id)
+          .not("rating", "is", null)
+          .order("rating", { ascending: false })
+          .order("updated_at", { ascending: false })
+          .limit(8)
+      : Promise.resolve({ data: null }),
   ]);
+  const toTopFiveAlbum = (album: {
+    id: string;
+    title: string;
+    cover_url: string | null;
+    artist: { name: string };
+  }): TopFiveAlbum => ({
+    id: album.id,
+    title: album.title,
+    coverUrl: album.cover_url,
+    artistName: album.artist.name,
+  });
+  const topFive = (favorites ?? []).map((f) => toTopFiveAlbum(f.album));
+  const topFiveSuggestions = (topRated ?? []).map((r) => toTopFiveAlbum(r.album));
   const spotifyConnected = !!connectionResult.data;
-  const pendingDiscjockeyRequest =
-    discjockeyRequestResult.data?.status === "pending" ? discjockeyRequestResult.data : null;
-  const discjockeyEligibility = canRequestDiscjockey && !pendingDiscjockeyRequest
-    ? await getDiscjockeyEligibility(supabase, profile.id, profile.created_at)
-    : null;
+
 
   return (
     <div className="flex flex-col gap-8">
+      {previewing && (
+        <div className="sticky top-[4.25rem] z-30 flex flex-wrap items-center gap-3 rounded-lg border border-accent/60 bg-surface/95 px-4 py-3 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-md">
+          <span aria-hidden className="text-accent">◉</span>
+          <p className="min-w-0 flex-1">{t("previewBanner")}</p>
+          <Link
+            href={`/profile/${profile.username}`}
+            className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-black hover:bg-accent-hover transition"
+          >
+            {t("exitPreview")}
+          </Link>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-4">
         <div className="h-16 w-16 rounded-full bg-surface border border-border flex items-center justify-center text-xl font-bold text-muted">
           {(profile.display_name || profile.username)[0]?.toUpperCase()}
@@ -159,46 +187,26 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
             />
           </div>
         )}
+        {/* What visitors get in that spot, for show only. */}
+        {previewing && (
+          <span
+            aria-hidden
+            className="ml-auto self-start rounded-full border border-accent/60 px-4 py-1.5 text-[11px] uppercase tracking-[0.18em] text-accent opacity-80"
+          >
+            {t("followPreview")}
+          </span>
+        )}
+        {ownerView && (
+          <Link
+            href={`/profile/${profile.username}?apercu=1`}
+            className="ml-auto self-start rounded-full border border-border px-4 py-1.5 text-[11px] uppercase tracking-[0.18em] text-muted hover:border-accent hover:text-foreground transition"
+          >
+            {t("viewAsVisitor")}
+          </Link>
+        )}
       </div>
 
       {profile.bio && <p className="text-sm text-foreground/80">{profile.bio}</p>}
-
-      {canRequestDiscjockey && (
-        <div className="rounded-lg border border-border bg-surface p-4 text-sm">
-          {pendingDiscjockeyRequest ? (
-            <p className="text-muted">
-              {t("discjockeyRequestPending", {
-                date: formatDate(pendingDiscjockeyRequest.created_at, intlLocale),
-              })}
-            </p>
-          ) : discjockeyEligibility?.eligible ? (
-            <form action={requestDiscjockey} className="flex flex-col gap-2">
-              <p className="font-medium">{t("discjockeyEligible")}</p>
-              <textarea
-                name="message"
-                maxLength={500}
-                rows={2}
-                placeholder={t("discjockeyMessagePlaceholder")}
-                className="rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:border-accent"
-              />
-              <SubmitButton
-                pendingText="..."
-                className="self-start rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-black hover:bg-accent-hover transition cursor-pointer disabled:opacity-60"
-              >
-                {t("discjockeyRequestSubmit")}
-              </SubmitButton>
-            </form>
-          ) : (
-            <p className="text-muted">
-              {t("discjockeyNotEligible", {
-                days: DISCJOCKEY_MIN_ACCOUNT_AGE_DAYS,
-                reviews: DISCJOCKEY_MIN_REVIEWS,
-                reviewsDone: discjockeyEligibility?.reviewsCount ?? 0,
-              })}
-            </p>
-          )}
-        </div>
-      )}
 
       <div className="flex gap-8 text-sm">
         <div>
@@ -210,6 +218,15 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
           <p className="text-muted">{t("ratings")}</p>
         </div>
       </div>
+
+      <TopFive
+        // The editor keeps its own state after saving (so the picker stays
+        // open); remount only when switching in or out of the preview.
+        key={previewing ? "preview" : "page"}
+        initial={topFive}
+        editable={ownerView}
+        suggestions={topFiveSuggestions}
+      />
 
       <section>
         <h2 className="text-2xl mb-3">{t("playlists")}</h2>
@@ -230,7 +247,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
               >
                 {playlist.title || playlist.url}
               </a>
-              {isOwnProfile && (
+              {ownerView && (
                 <form action={deletePlaylist}>
                   <input type="hidden" name="playlistId" value={playlist.id} />
                   <SubmitButton
@@ -247,7 +264,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
             <p className="text-muted text-sm">{t("noPlaylistsYet")}</p>
           )}
 
-          {isOwnProfile && (
+          {ownerView && (
             <div className="mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4">
               {spotifyConnected ? (
                 <>
@@ -280,7 +297,7 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
             </div>
           )}
 
-          {isOwnProfile && <PlaylistForm />}
+          {ownerView && <PlaylistForm />}
         </div>
       </section>
 

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getValidSpotifyAccessToken } from "@/lib/spotify";
-import { getDiscjockeyEligibility } from "@/lib/discjockey";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -110,34 +109,6 @@ export async function disconnectSpotify() {
   revalidatePath("/profile", "layout");
 }
 
-export async function requestDiscjockey(formData: FormData) {
-  const { supabase, user } = await requireUser();
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, created_at")
-    .eq("id", user.id)
-    .single();
-  if (!profile || profile.role === "discjockey") return;
-
-  const eligibility = await getDiscjockeyEligibility(supabase, user.id, profile.created_at);
-  if (!eligibility.eligible) return;
-
-  const message = String(formData.get("message") ?? "").trim();
-
-  // A unique partial index (one pending request per user) backs this up —
-  // a duplicate insert just fails silently, which is fine here since the
-  // button is already hidden once a pending request exists.
-  await supabase.from("discjockey_requests").insert({
-    user_id: user.id,
-    message: message.length > 0 ? message.slice(0, 500) : null,
-  });
-
-  revalidatePath("/profile", "layout");
-}
-
-// Follow / unfollow another member. Returns signedOut so the button can send
-// visitors to the login modal instead of a full redirect.
 export async function setFollowing(
   profileId: string,
   username: string,
@@ -167,4 +138,22 @@ export async function setFollowing(
   revalidatePath(`/profile/${username}`);
   revalidatePath("/");
   return { ok: true };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Saves the signed-in member's whole Top 5 at once (order = position).
+ * Returns false when it didn't go through, so the editor can roll back.
+ */
+export async function saveTopFive(albumIds: string[]): Promise<boolean> {
+  const { supabase } = await requireUser();
+  if (!Array.isArray(albumIds)) return false;
+  const ids = [...new Set(albumIds.filter((id) => typeof id === "string" && UUID_RE.test(id)))].slice(0, 5);
+
+  const { error } = await supabase.rpc("set_favorite_albums", { album_ids: ids });
+  if (error) return false;
+
+  revalidatePath("/profile", "layout");
+  return true;
 }

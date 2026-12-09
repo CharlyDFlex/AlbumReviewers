@@ -12,6 +12,8 @@ import { AlbumSleeve } from "@/components/AlbumSleeve";
 import { PlayRecordButton } from "@/components/PlayRecordButton";
 import { HeaderRating, MyRatingProvider, REVIEW_SECTION_ID } from "@/components/MyAlbumRating";
 import { ReviewReplies, type ReplyView } from "@/components/ReviewReplies";
+import { RemoveReviewButton } from "@/components/RemoveReviewButton";
+import { getViewer } from "@/lib/viewer";
 import { INTL_TAGS } from "@/i18n/locales";
 import { logListen, deleteListen, toggleWatchlist } from "@/app/albums/[id]/actions";
 
@@ -58,6 +60,10 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
     ]);
 
   if (!album) notFound();
+
+  // Discjockeys moderate: they can remove any review or reply.
+  const { profile: viewerProfile } = await getViewer();
+  const canModerate = viewerProfile?.role === "discjockey";
 
   const myListens = listensResult.data ?? [];
   const myWatchlistEntry = watchResult.data ?? null;
@@ -307,14 +313,16 @@ export default async function AlbumPage(props: PageProps<"/albums/[id]">) {
               <p className="mt-2 text-sm text-foreground/90 whitespace-pre-wrap">
                 {r.review}
               </p>
-              <p className="mt-2 text-xs text-muted">
-                {formatDate(r.updated_at, intlLocale)}
-              </p>
+              <div className="mt-2 flex items-center gap-3 text-xs text-muted">
+                <span>{formatDate(r.updated_at, intlLocale)}</span>
+                {canModerate && <RemoveReviewButton ratingId={r.id} albumId={album.id} />}
+              </div>
               <ReviewReplies
                 ratingId={r.id}
                 albumId={album.id}
                 replies={repliesByRating.get(r.id) ?? []}
                 viewerId={user?.id ?? null}
+                canModerate={canModerate}
               />
             </article>
           ))}

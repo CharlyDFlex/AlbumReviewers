@@ -18,10 +18,19 @@ export const getViewer = cache(async () => {
   } = await supabase.auth.getUser();
   if (!user) return { user: null, profile: null };
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("username, role")
     .eq("id", user.id)
     .maybeSingle();
-  return { user, profile };
+  if (!error) return { user, profile };
+
+  // A database missing `role` (migration not run yet) rejects the whole
+  // query: still give the nav the username, as a plain member.
+  const { data: basic } = await supabase
+    .from("profiles")
+    .select("username")
+    .eq("id", user.id)
+    .maybeSingle();
+  return { user, profile: basic ? { ...basic, role: "user" as const } : null };
 });

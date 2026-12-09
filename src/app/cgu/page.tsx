@@ -47,7 +47,9 @@ export default function CguPage() {
           Tout contenu estimé illicite ou contraire aux présentes CGU peut être signalé à
           [adresse email de contact à compléter]. L&apos;éditeur se réserve le droit de retirer
           tout contenu manifestement illicite ou contraire aux présentes CGU, et de suspendre ou
-          supprimer un compte en cas de manquement.
+          supprimer un compte en cas de manquement. Les critiques et les réponses peuvent aussi
+          être retirées par des membres de confiance désignés par l&apos;éditeur (les
+          « discjockeys ») ; la note en étoiles associée à une critique retirée est conservée.
         </p>
       </section>
 

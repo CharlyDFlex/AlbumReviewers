@@ -167,8 +167,21 @@ export async function deleteReply(replyId: string, albumId: string): Promise<Act
   } = await supabase.auth.getUser();
   if (!user) return { ok: false };
 
-  // RLS only lets authors delete their own replies; the user_id filter says so too.
-  await supabase.from("review_replies").delete().eq("id", replyId).eq("user_id", user.id);
+  // RLS decides: authors delete their own replies, discjockeys any reply.
+  await supabase.from("review_replies").delete().eq("id", replyId);
   revalidatePath(`/albums/${albumId}`);
+  return { ok: true };
+}
+
+/**
+ * Moderation (discjockeys only, checked by the database function): removes
+ * a review's text and the replies under it. The author's star rating stays.
+ */
+export async function removeReview(ratingId: string, albumId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("moderate_remove_review", { target_rating_id: ratingId });
+  if (error) return { ok: false };
+  revalidatePath(`/albums/${albumId}`);
+  revalidatePath("/");
   return { ok: true };
 }

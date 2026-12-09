@@ -93,7 +93,7 @@ export function MobileMenu({
               )}
               {isDiscjockey && link("/albums/nouveau", t("addAlbum"))}
               {!signedIn && link("/login", t("login"))}
-              {signedIn && username && link(`/profile/${username}`, `◆ ${username}`)}
+              {signedIn && username && link(`/profile/${username}`, `◆ ${t("profile")}`)}
             </nav>
             {signedIn && (
               <form action={signOut} className="mt-4">

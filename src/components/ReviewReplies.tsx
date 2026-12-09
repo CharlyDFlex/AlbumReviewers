@@ -24,11 +24,14 @@ export function ReviewReplies({
   albumId,
   replies,
   viewerId,
+  canModerate = false,
 }: {
   ratingId: string;
   albumId: string;
   replies: ReplyView[];
   viewerId: string | null;
+  /** Discjockeys can delete anyone's reply. */
+  canModerate?: boolean;
 }) {
   const t = useTranslations("ReviewReplies");
   const router = useRouter();
@@ -84,7 +87,7 @@ export function ReviewReplies({
                   {reply.displayName || reply.username}
                 </Link>
                 <span className="text-[11px] text-muted">{reply.dateLabel}</span>
-                {reply.userId === viewerId && (
+                {(reply.userId === viewerId || canModerate) && (
                   <button
                     type="button"
                     onClick={() => remove(reply.id)}

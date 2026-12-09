@@ -33,9 +33,6 @@ export async function Navbar() {
               <Link href="/collection" className="hover:text-foreground transition">
                 {t("collection")}
               </Link>
-              <Link href="/diary" className="hover:text-foreground transition">
-                {t("diary")}
-              </Link>
               <Link href="/watchlist" className="hover:text-foreground transition">
                 {t("watchlist")}
               </Link>

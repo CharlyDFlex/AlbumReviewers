@@ -20,7 +20,8 @@
     "logout": "Déconnexion",
     "collection": "Ma collection",
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "profile": "Mon profil"
   },
   "SearchBox": {
     "placeholder": "Rechercher un album ou un artiste..."
@@ -139,13 +140,12 @@
     "recentDiary": "Journal récent",
     "noListensYet": "Aucune écoute pour l'instant.",
     "discjockeyBadge": "🎧 Discjockey",
-    "discjockeyRequestPending": "Ta demande envoyée le {date} est en attente de validation.",
-    "discjockeyEligible": "Tu remplis les conditions pour devenir discjockey et ajouter des albums au catalogue.",
-    "discjockeyMessagePlaceholder": "Un mot pour appuyer ta demande (optionnel)",
-    "discjockeyRequestSubmit": "Demander à devenir discjockey",
-    "discjockeyNotEligible": "Pour demander le rôle discjockey, il faut un compte d'au moins {days} jours et au moins {reviews} critiques écrites (tu en as {reviewsDone}).",
     "followers": "<n>{count}</n> {count, plural, one {abonné} other {abonnés}}",
-    "followingCount": "<n>{count}</n> {count, plural, one {abonnement} other {abonnements}}"
+    "followingCount": "<n>{count}</n> {count, plural, one {abonnement} other {abonnements}}",
+    "viewAsVisitor": "👁 Voir comme un visiteur",
+    "previewBanner": "Aperçu : voici ton profil tel que les autres le voient.",
+    "exitPreview": "Quitter l’aperçu",
+    "followPreview": "Suivre"
   },
   "Login": {
     "title": "Se connecter",
@@ -319,5 +319,33 @@
     "follow": "Suivre",
     "following": "Abonné",
     "unfollow": "Ne plus suivre"
+  },
+  "NotFound": {
+    "eyebrow": "Erreur 404",
+    "title": "Ce disque n’est pas dans les bacs",
+    "body": "On a fouillé toute la caisse : la page que tu cherches a été rangée ailleurs, ou n’a jamais été pressée.",
+    "home": "Retour à l’accueil",
+    "browse": "Fouiller les albums",
+    "surprise": "Ou laisse-toi surprendre :"
+  },
+  "TopFive": {
+    "title": "Top 5",
+    "add": "Ajouter",
+    "saving": "Enregistrement…",
+    "emptyOwn": "Choisis les 5 albums qui te définissent : ils s’afficheront en haut de ton profil.",
+    "error": "Impossible d’enregistrer ton Top 5. Réessaie.",
+    "moveLeft": "Monter « {title} » d’une place",
+    "moveRight": "Descendre « {title} » d’une place",
+    "remove": "Retirer « {title} » du Top 5",
+    "searchPlaceholder": "Chercher un album ou un artiste…",
+    "close": "Fermer",
+    "fromYourRatings": "Tes albums les mieux notés",
+    "noResults": "Aucun album trouvé."
+  },
+  "Moderation": {
+    "removeReview": "Supprimer la critique",
+    "confirmRemoveReview": "Supprimer cette critique ? Sa note en étoiles est conservée, les réponses en dessous sont supprimées.",
+    "removing": "Suppression…",
+    "error": "Suppression impossible. Réessaie."
   }
 }

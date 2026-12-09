@@ -334,29 +334,28 @@ export type Database = {
           },
         ];
       };
-      discjockey_requests: {
+      favorite_albums: {
         Row: {
-          id: string;
           user_id: string;
-          status: "pending" | "approved" | "rejected";
-          message: string | null;
-          created_at: string;
-          reviewed_at: string | null;
+          position: number;
+          album_id: string;
         };
         Insert: {
-          id?: string;
           user_id: string;
-          status?: "pending" | "approved" | "rejected";
-          message?: string | null;
-          created_at?: string;
-          reviewed_at?: string | null;
+          position: number;
+          album_id: string;
         };
-        // Approving/rejecting is left to the dashboard (service role) —
-        // there's no RLS policy letting application code update this row.
         Update: Record<string, never>;
         Relationships: [
           {
-            foreignKeyName: "discjockey_requests_user_id_fkey";
+            foreignKeyName: "favorite_albums_album_id_fkey";
+            columns: ["album_id"];
+            isOneToOne: false;
+            referencedRelation: "albums";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "favorite_albums_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -437,6 +436,18 @@ export type Database = {
         Args: Record<string, never>;
         Returns: { year: number }[];
       };
+      is_discjockey: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      moderate_remove_review: {
+        Args: { target_rating_id: string };
+        Returns: undefined;
+      };
+      set_favorite_albums: {
+        Args: { album_ids: string[] };
+        Returns: undefined;
+      };
       random_unlistened_albums: {
         Args: { target_user_id: string; result_limit?: number };
         Returns: Database["public"]["Tables"]["albums"]["Row"][];
@@ -458,6 +469,6 @@ export type WatchlistEntry = Database["public"]["Tables"]["watchlist"]["Row"];
 export type Playlist = Database["public"]["Tables"]["playlists"]["Row"];
 export type ReviewReply = Database["public"]["Tables"]["review_replies"]["Row"];
 export type Follow = Database["public"]["Tables"]["follows"]["Row"];
-export type DiscjockeyRequest = Database["public"]["Tables"]["discjockey_requests"]["Row"];
+export type FavoriteAlbum = Database["public"]["Tables"]["favorite_albums"]["Row"];
 
 export type AlbumWithArtist = Album & { artist: Artist };

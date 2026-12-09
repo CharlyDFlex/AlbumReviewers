@@ -20,7 +20,8 @@
     "logout": "Log out",
     "collection": "My collection",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "profile": "My profile"
   },
   "SearchBox": {
     "placeholder": "Search for an album or artist..."
@@ -139,13 +140,12 @@
     "recentDiary": "Recent diary",
     "noListensYet": "No listens yet.",
     "discjockeyBadge": "🎧 Discjockey",
-    "discjockeyRequestPending": "Your request sent on {date} is awaiting review.",
-    "discjockeyEligible": "You meet the requirements to become a discjockey and add albums to the catalog.",
-    "discjockeyMessagePlaceholder": "A note to support your request (optional)",
-    "discjockeyRequestSubmit": "Request the discjockey role",
-    "discjockeyNotEligible": "To request the discjockey role, your account needs to be at least {days} days old with at least {reviews} written reviews (you have {reviewsDone}).",
     "followers": "<n>{count}</n> {count, plural, one {follower} other {followers}}",
-    "followingCount": "<n>{count}</n> following"
+    "followingCount": "<n>{count}</n> following",
+    "viewAsVisitor": "👁 View as a visitor",
+    "previewBanner": "Preview: this is your profile as others see it.",
+    "exitPreview": "Exit preview",
+    "followPreview": "Follow"
   },
   "Login": {
     "title": "Log in",
@@ -319,5 +319,33 @@
     "follow": "Follow",
     "following": "Following",
     "unfollow": "Unfollow"
+  },
+  "NotFound": {
+    "eyebrow": "Error 404",
+    "title": "This record isn’t in the crates",
+    "body": "We dug through the whole crate: the page you’re looking for was filed somewhere else, or never got pressed.",
+    "home": "Back home",
+    "browse": "Dig through albums",
+    "surprise": "Or let us surprise you:"
+  },
+  "TopFive": {
+    "title": "Top 5",
+    "add": "Add",
+    "saving": "Saving…",
+    "emptyOwn": "Pick the 5 albums that define you: they’ll show at the top of your profile.",
+    "error": "Couldn’t save your Top 5. Try again.",
+    "moveLeft": "Move “{title}” up one place",
+    "moveRight": "Move “{title}” down one place",
+    "remove": "Remove “{title}” from your Top 5",
+    "searchPlaceholder": "Search an album or an artist…",
+    "close": "Close",
+    "fromYourRatings": "Your best-rated albums",
+    "noResults": "No album found."
+  },
+  "Moderation": {
+    "removeReview": "Remove review",
+    "confirmRemoveReview": "Remove this review? Its star rating stays; the replies under it are removed.",
+    "removing": "Removing…",
+    "error": "Couldn’t remove it. Try again."
   }
 }

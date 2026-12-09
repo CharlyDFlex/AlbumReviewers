@@ -22,7 +22,7 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 - Public profile pages, with links to playlists you've made on Spotify/Deezer/Apple Music — either paste the link yourself, or connect your Spotify account and it'll pull your playlists in automatically (see [Connecting Spotify](#connecting-spotify-optional))
 - Artist pages listing their discography
 - Filtering and sorting on the full album catalog: genre chips, year, release date (default), popularity, or a "shuffle" mode that draws a random page
-- A `discjockey` role: trusted users can add albums to the catalog by hand once they qualify (see [The discjockey role](#the-discjockey-role))
+- A `discjockey` role for trusted members: they can add albums to the catalog by hand and remove any review or reply (see [The discjockey role](#the-discjockey-role))
 
 ## Setting it up
 
@@ -50,7 +50,7 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 
    Both options produce the exact same schema: the tables, the RLS policies (catalog and ratings are publicly readable, writes are locked to the owner), a trigger that creates a profile automatically on sign-up, and a handful of demo artists/albums so the app isn't empty on first run.
 
-   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows. Created before 9 December 2026? Also run [`supabase/migrations/20261209_drop_redundant_indexes.sql`](supabase/migrations/20261209_drop_redundant_indexes.sql): it drops three indexes that duplicate unique constraints, to save space.
+   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows. Then [`20261209_discjockey_role.sql`](supabase/migrations/20261209_discjockey_role.sql) (the `role` column and moderation) and [`20261209_favorite_albums.sql`](supabase/migrations/20261209_favorite_albums.sql) (the profile Top 5). Created before 9 December 2026? Also run [`supabase/migrations/20261209_drop_redundant_indexes.sql`](supabase/migrations/20261209_drop_redundant_indexes.sql): it drops three indexes that duplicate unique constraints, to save space.
 
 4. Optional, but handy for testing: under **Authentication → Providers → Email**, turn off "Confirm email" so you can log in right after signing up without checking your inbox.
 
@@ -102,9 +102,15 @@ The catalog (artists/albums/tracks) can still be managed directly through **Supa
 
 Accounts with the `discjockey` role get an "Add an album" link in the nav, leading to a form (`/albums/nouveau`) to add an album by hand: artist, title, cover URL, release date, genre, description, and a tracklist with per-track duration.
 
-Anyone can request the role from their own profile page, but only once their account is **at least 60 days old** and has **at least 5 written reviews** (see `DISCJOCKEY_MIN_ACCOUNT_AGE_DAYS` / `DISCJOCKEY_MIN_REVIEWS` in [`src/lib/discjockey.ts`](src/lib/discjockey.ts) if you want to tune those). Requests land in the `discjockey_requests` table.
+Discjockeys also moderate: on an album page they see a "Remove review" button under every review (the text and its replies go, the author's star rating stays) and can delete any reply. The database enforces it (`is_discjockey()`, `moderate_remove_review()` and a delete policy on `review_replies`), not just the UI.
 
-There's no admin UI for this — review requests by hand in **Supabase → Table Editor → discjockey_requests**: set a row's `status` to `approved` (or `rejected`) and a trigger takes care of the rest (flips the requester's `profiles.role` to `discjockey` and stamps `reviewed_at`). You can also just set someone's `profiles.role` to `discjockey` directly if you want to skip the request flow entirely.
+Nobody can apply for the role: give it by hand to people you trust, in **Supabase → Table Editor → profiles** (set `role` to `discjockey`) or in the SQL Editor:
+
+```sql
+update public.profiles set role = 'discjockey' where username = 'their_username';
+```
+
+Members can't change their own `role`: only `username`, `display_name`, `avatar_url` and `bio` are writable through the API.
 
 ### Bulk-importing from iTunes and MusicBrainz
 
