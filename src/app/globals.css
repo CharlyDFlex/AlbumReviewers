@@ -438,3 +438,36 @@ textarea {
     transition-duration: 1ms;
   }
 }
+
+/* Volume slider: filled up to --volume in the accent color. */
+.volume-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--volume, 50%),
+    var(--border) var(--volume, 50%)
+  );
+  outline: none;
+}
+.volume-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  background: var(--foreground);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.volume-slider::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--foreground);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}

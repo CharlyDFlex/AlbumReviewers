@@ -290,7 +290,10 @@
     "miniPlayerLabel": "Now playing",
     "becauseArtist": "Because you like {artist}",
     "becauseGenre": "For your {genre} side",
-    "randomPick": "Pulled from the crates"
+    "randomPick": "Pulled from the crates",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute"
   },
   "HeaderRating": {
     "rateIt": "Rate this album",

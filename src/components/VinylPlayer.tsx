@@ -12,7 +12,7 @@ import { shouldSkipImageOptimization } from "@/lib/cover";
 import { formatDuration, formatYear } from "@/lib/format";
 import type { Track } from "@/lib/supabase/types";
 import { topTrackIndex, type PreviewTrack } from "@/lib/previews";
-import { PauseIcon, PlayIcon, usePreviewPlayer } from "@/components/PreviewPlayerProvider";
+import { PauseIcon, PlayIcon, usePreviewPlayer, VolumeControl } from "@/components/PreviewPlayerProvider";
 
 export type PlayerAlbum = {
   id: string;
@@ -384,6 +384,7 @@ export function VinylPlayer({
                 </span>
               </div>
             )}
+            {hasPreviews && <VolumeControl className="mx-auto mt-2 max-w-[14rem]" />}
           </div>
 
           <div className="mt-4 flex flex-col items-center gap-2">

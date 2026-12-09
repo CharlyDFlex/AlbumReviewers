@@ -290,7 +290,10 @@
     "miniPlayerLabel": "Extrait en cours",
     "becauseArtist": "Parce que tu aimes {artist}",
     "becauseGenre": "Pour ton côté {genre}",
-    "randomPick": "Pioché dans les bacs"
+    "randomPick": "Pioché dans les bacs",
+    "volume": "Volume",
+    "mute": "Couper le son",
+    "unmute": "Rétablir le son"
   },
   "HeaderRating": {
     "rateIt": "Note cet album",

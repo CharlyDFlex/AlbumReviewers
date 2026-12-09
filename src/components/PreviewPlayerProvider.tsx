@@ -48,6 +48,11 @@ type PreviewPlayer = {
   blocked: boolean;
   /** 0 → 1 through the current preview. */
   progress: number;
+  /** 0 → 1, remembered between visits. */
+  volume: number;
+  muted: boolean;
+  setVolume: (volume: number) => void;
+  toggleMute: () => void;
   /** Call from a click handler, before any await: lets iOS play audio later. */
   prime: () => void;
   play: (next: Omit<NowPlaying, "index"> & { index?: number }) => void;
@@ -60,6 +65,23 @@ type PreviewPlayer = {
 const PreviewPlayerContext = createContext<PreviewPlayer | null>(null);
 
 // A 0-sample WAV: playing it inside a click "unlocks" the element on iOS.
+const VOLUME_KEY = "preview-volume";
+const DEFAULT_VOLUME = 0.5;
+
+function readStoredVolume(): { volume: number; muted: boolean } {
+  try {
+    const raw = window.localStorage.getItem(VOLUME_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { volume?: unknown; muted?: unknown };
+      const volume = typeof parsed.volume === "number" ? Math.min(1, Math.max(0, parsed.volume)) : DEFAULT_VOLUME;
+      return { volume, muted: parsed.muted === true };
+    }
+  } catch {
+    // Private mode or bad JSON: fall back to the default.
+  }
+  return { volume: DEFAULT_VOLUME, muted: false };
+}
+
 const SILENCE =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
@@ -70,6 +92,13 @@ export function PreviewPlayerProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [progress, setProgress] = useState(0);
+  // Read straight from localStorage: nothing showing the volume is rendered on
+  // the server (the players only appear after a click), so no hydration gap.
+  const [{ volume, muted }, setVolumeLevel] = useState(() =>
+    typeof window === "undefined" ? { volume: DEFAULT_VOLUME, muted: false } : readStoredVolume(),
+  );
+  // Mirrors volume/muted for the lazily created element and the callbacks.
+  const volumeRef = useRef({ volume, muted });
   // Mirrors nowPlaying for the audio event handlers.
   const nowPlayingRef = useRef<NowPlaying | null>(null);
 
@@ -77,7 +106,8 @@ export function PreviewPlayerProvider({ children }: { children: ReactNode }) {
     if (!audioRef.current) {
       const el = new Audio();
       el.preload = "auto";
-      el.volume = 0.8;
+      el.volume = volumeRef.current.volume;
+      el.muted = volumeRef.current.muted;
       el.addEventListener("play", () => setPlaying(true));
       el.addEventListener("pause", () => setPlaying(false));
       el.addEventListener("timeupdate", () =>
@@ -119,6 +149,36 @@ export function PreviewPlayerProvider({ children }: { children: ReactNode }) {
   }, [audio, start]);
 
   useEffect(() => () => audioRef.current?.pause(), []);
+
+  const applyVolume = useCallback((next: { volume: number; muted: boolean }) => {
+    volumeRef.current = next;
+    setVolumeLevel(next);
+    if (audioRef.current) {
+      audioRef.current.volume = next.volume;
+      audioRef.current.muted = next.muted;
+    }
+    try {
+      window.localStorage.setItem(VOLUME_KEY, JSON.stringify(next));
+    } catch {
+      // Storage full or disabled: the level still applies for this visit.
+    }
+  }, []);
+
+  const setVolume = useCallback(
+    (value: number) => {
+      const v = Math.min(1, Math.max(0, value));
+      // Moving the slider up unmutes; dragging it to 0 reads as muted.
+      applyVolume({ volume: v, muted: v === 0 });
+    },
+    [applyVolume],
+  );
+
+  const toggleMute = useCallback(() => {
+    const { volume: v, muted: m } = volumeRef.current;
+    // Unmuting from 0 would stay silent: bring it back to a sensible level.
+    if (m || v === 0) applyVolume({ volume: v === 0 ? DEFAULT_VOLUME : v, muted: false });
+    else applyVolume({ volume: v, muted: true });
+  }, [applyVolume]);
 
   const prime = useCallback(() => {
     const el = audio();
@@ -193,6 +253,10 @@ export function PreviewPlayerProvider({ children }: { children: ReactNode }) {
       loading,
       blocked,
       progress,
+      volume,
+      muted,
+      setVolume,
+      toggleMute,
       prime,
       play,
       playIndex,
@@ -200,7 +264,7 @@ export function PreviewPlayerProvider({ children }: { children: ReactNode }) {
       stop,
       suggest,
     }),
-    [nowPlaying, playing, loading, blocked, progress, prime, play, playIndex, toggle, stop, suggest],
+    [nowPlaying, playing, loading, blocked, progress, volume, muted, setVolume, toggleMute, prime, play, playIndex, toggle, stop, suggest],
   );
 
   return (
@@ -293,10 +357,68 @@ function SuggestionMiniPlayer() {
           </button>
         </div>
       </div>
+      <div className="px-3 pb-2">
+        <VolumeControl />
+      </div>
       <div className="h-0.5 bg-border">
         <div className="h-full bg-accent transition-[width] duration-300 ease-linear" style={{ width: `${progress * 100}%` }} />
       </div>
     </div>
+  );
+}
+
+/** Mute button + slider, shared by every player on the site. */
+export function VolumeControl({ className = "" }: { className?: string }) {
+  const t = useTranslations("Preview");
+  const { volume, muted, setVolume, toggleMute } = usePreviewPlayer();
+  const level = muted ? 0 : volume;
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={level === 0 ? t("unmute") : t("mute")}
+        title={level === 0 ? t("unmute") : t("mute")}
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:text-foreground transition cursor-pointer"
+      >
+        <VolumeIcon level={level} />
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={Math.round(level * 100)}
+        onChange={(e) => setVolume(Number(e.target.value) / 100)}
+        aria-label={t("volume")}
+        aria-valuetext={`${Math.round(level * 100)} %`}
+        className="volume-slider h-1 min-w-0 flex-1 cursor-pointer"
+        style={{ ["--volume" as string]: `${level * 100}%` }}
+      />
+    </div>
+  );
+}
+
+function VolumeIcon({ level }: { level: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-4 w-4 fill-none stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 9h4l5-4v14l-5-4H4z" className="fill-current" />
+      {level === 0 ? (
+        <path d="m17 9 5 6M22 9l-5 6" />
+      ) : (
+        <>
+          <path d="M16 9.5a3.5 3.5 0 0 1 0 5" />
+          {level > 0.5 && <path d="M18.5 7a7 7 0 0 1 0 10" />}
+        </>
+      )}
+    </svg>
   );
 }
 
