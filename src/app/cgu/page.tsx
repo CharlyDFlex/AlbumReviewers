@@ -12,7 +12,7 @@ export default function CguPage() {
         <p>
           Vinylbox est un service permettant de noter et critiquer des albums et des morceaux,
           de tenir un journal d&apos;écoute, de constituer une liste d&apos;albums à écouter, et
-          de connecter en option un compte Spotify pour importer ses playlists. L&apos;utilisation
+          de partager ses playlists. L&apos;utilisation
           du site implique l&apos;acceptation pleine et entière des présentes conditions
           générales d&apos;utilisation (CGU).
         </p>
@@ -56,10 +56,10 @@ export default function CguPage() {
       <section>
         <h2>Connexion à des services tiers</h2>
         <p>
-          La connexion optionnelle à un compte Spotify est soumise aux conditions
-          d&apos;utilisation propres à Spotify. Vinylbox ne peut être tenu responsable
-          d&apos;une indisponibilité ou d&apos;une modification de l&apos;API Spotify
-          indépendante de sa volonté. Les pochettes d&apos;albums, informations sur les artistes
+          Les noms et images des playlists partagées sont récupérés auprès de Spotify, Deezer
+          ou Apple Music à partir des liens publics fournis par les membres ; Vinylbox ne peut
+          être tenu responsable d&apos;une indisponibilité ou d&apos;une modification de ces
+          services indépendante de sa volonté. Les pochettes d&apos;albums, informations sur les artistes
           et morceaux affichées sur le site proviennent de bases de données tierces et restent la
           propriété de leurs ayants droit respectifs.
         </p>

@@ -86,11 +86,6 @@ create trigger set_updated_at
   before update on public.track_ratings
   for each row execute function public.set_updated_at();
 
-drop trigger if exists set_updated_at on public.spotify_connections;
-create trigger set_updated_at
-  before update on public.spotify_connections
-  for each row execute function public.set_updated_at();
-
 -- =========================================================
 -- Auto-create a profile row whenever someone signs up
 -- =========================================================
@@ -207,7 +202,6 @@ alter table public.track_ratings enable row level security;
 alter table public.listens enable row level security;
 alter table public.watchlist enable row level security;
 alter table public.playlists enable row level security;
-alter table public.spotify_connections enable row level security;
 
 -- Profiles: public read, owner write
 drop policy if exists "profiles are viewable by everyone" on public.profiles;
@@ -305,12 +299,6 @@ create policy "playlists are viewable by everyone" on public.playlists
 
 drop policy if exists "users manage their own playlists" on public.playlists;
 create policy "users manage their own playlists" on public.playlists
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
--- Spotify tokens: owner-only, no public read policy at all (RLS default-denies
--- everyone else, including other authenticated users).
-drop policy if exists "users manage their own spotify connection" on public.spotify_connections;
-create policy "users manage their own spotify connection" on public.spotify_connections
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- =========================================================

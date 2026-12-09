@@ -113,34 +113,17 @@ create table if not exists public.watchlist (
   unique (user_id, album_id)
 );
 
--- Links to playlists a user has built on an external streaming platform.
--- Rows can come from two places: pasted by hand (platform in ('spotify',
--- 'deezer', 'itunes'), external_id left at its random default so it never
--- collides with anything), or imported from a connected Spotify account
--- (external_id = the real Spotify playlist id, so re-importing upserts
--- instead of duplicating).
+-- Links to playlists a member made on a streaming platform, pasted by
+-- hand. Name and cover are fetched from the platform when the link is
+-- added (src/lib/playlist-meta.ts).
 create table if not exists public.playlists (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
   platform text not null check (platform in ('spotify', 'deezer', 'itunes')),
   url text not null,
   title text,
-  external_id text not null default gen_random_uuid()::text,
-  created_at timestamptz not null default now(),
-  unique (user_id, platform, external_id)
-);
-
--- One row per user: the tokens from their connected Spotify account. Not
--- publicly readable (see RLS below) — only the owner (or the service role)
--- can see their own access/refresh tokens.
-create table if not exists public.spotify_connections (
-  user_id uuid primary key references public.profiles (id) on delete cascade,
-  spotify_user_id text not null,
-  access_token text not null,
-  refresh_token text not null,
-  expires_at timestamptz not null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  image_url text,
+  created_at timestamptz not null default now()
 );
 
 -- No separate index on tracks (album_id), album_ratings (user_id) or
@@ -177,11 +160,6 @@ create trigger set_updated_at
 drop trigger if exists set_updated_at on public.track_ratings;
 create trigger set_updated_at
   before update on public.track_ratings
-  for each row execute function public.set_updated_at();
-
-drop trigger if exists set_updated_at on public.spotify_connections;
-create trigger set_updated_at
-  before update on public.spotify_connections
   for each row execute function public.set_updated_at();
 
 -- =========================================================
@@ -299,7 +277,6 @@ alter table public.track_ratings enable row level security;
 alter table public.listens enable row level security;
 alter table public.watchlist enable row level security;
 alter table public.playlists enable row level security;
-alter table public.spotify_connections enable row level security;
 
 -- Profiles: public read, owner write
 drop policy if exists "profiles are viewable by everyone" on public.profiles;
@@ -397,12 +374,6 @@ create policy "playlists are viewable by everyone" on public.playlists
 
 drop policy if exists "users manage their own playlists" on public.playlists;
 create policy "users manage their own playlists" on public.playlists
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
--- Spotify tokens: owner-only, no public read policy at all (RLS default-denies
--- everyone else, including other authenticated users).
-drop policy if exists "users manage their own spotify connection" on public.spotify_connections;
-create policy "users manage their own spotify connection" on public.spotify_connections
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- =========================================================

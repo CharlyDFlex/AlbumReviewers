@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getValidSpotifyAccessToken } from "@/lib/spotify";
+import { fetchPlaylistMeta, type PlaylistPlatform } from "@/lib/playlist-meta";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -40,11 +40,17 @@ export async function addPlaylist(formData: FormData) {
   }
   if (parsed.protocol !== "https:" || !allowedHosts.includes(parsed.hostname)) return;
 
+  // Cover and name straight from the platform (public playlists only);
+  // a title typed by the member wins over the fetched one.
+  const url = parsed.toString();
+  const meta = await fetchPlaylistMeta(platform as PlaylistPlatform, url);
+
   await supabase.from("playlists").insert({
     user_id: user.id,
-    platform: platform as "spotify" | "deezer" | "itunes",
-    url: parsed.toString(),
-    title: titleRaw.length > 0 ? titleRaw.slice(0, 100) : null,
+    platform: platform as PlaylistPlatform,
+    url,
+    title: titleRaw.length > 0 ? titleRaw.slice(0, 100) : meta.title,
+    image_url: meta.imageUrl,
   });
 
   revalidatePath("/profile", "layout");
@@ -56,56 +62,6 @@ export async function deletePlaylist(formData: FormData) {
 
   await supabase.from("playlists").delete().eq("id", playlistId).eq("user_id", user.id);
 
-  revalidatePath("/profile", "layout");
-}
-
-type SpotifyPlaylist = {
-  id: string;
-  name: string;
-  external_urls: { spotify: string };
-};
-
-export async function importSpotifyPlaylists() {
-  const { supabase, user } = await requireUser();
-  const accessToken = await getValidSpotifyAccessToken(user.id);
-  if (!accessToken) return;
-
-  const items: SpotifyPlaylist[] = [];
-  let nextUrl: string | null =
-    "https://api.spotify.com/v1/me/playlists?limit=50";
-
-  while (nextUrl) {
-    const response = await fetch(nextUrl, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    if (!response.ok) break;
-    const page = (await response.json()) as {
-      items: SpotifyPlaylist[];
-      next: string | null;
-    };
-    items.push(...page.items);
-    nextUrl = page.next;
-  }
-
-  if (items.length > 0) {
-    await supabase.from("playlists").upsert(
-      items.map((playlist) => ({
-        user_id: user.id,
-        platform: "spotify" as const,
-        url: playlist.external_urls.spotify,
-        title: playlist.name,
-        external_id: playlist.id,
-      })),
-      { onConflict: "user_id,platform,external_id" },
-    );
-  }
-
-  revalidatePath("/profile", "layout");
-}
-
-export async function disconnectSpotify() {
-  const { supabase, user } = await requireUser();
-  await supabase.from("spotify_connections").delete().eq("user_id", user.id);
   revalidatePath("/profile", "layout");
 }
 

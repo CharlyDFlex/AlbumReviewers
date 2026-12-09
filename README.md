@@ -19,7 +19,7 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 - Follow other members from their profile; the homepage then shows "Your feed" with their latest ratings and reviews
 - A listening diary — every time you log an album it's timestamped, and you can log the same album more than once
 - A "want to listen" list
-- Public profile pages, with links to playlists you've made on Spotify/Deezer/Apple Music — either paste the link yourself, or connect your Spotify account and it'll pull your playlists in automatically (see [Connecting Spotify](#connecting-spotify-optional))
+- Public profile pages, with the playlists you've made on Spotify/Deezer/Apple Music: paste a public playlist link and its cover and name are fetched for you (Spotify oEmbed, Deezer API, Apple Music page tags — no account to connect, see `src/lib/playlist-meta.ts`)
 - Artist pages listing their discography
 - Filtering and sorting on the full album catalog: genre chips, year, release date (default), popularity, or a "shuffle" mode that draws a random page
 - A `discjockey` role for trusted members: they can add albums to the catalog by hand and remove any review or reply (see [The discjockey role](#the-discjockey-role))
@@ -50,7 +50,7 @@ Built with **Next.js 16** (App Router, Server Actions) and **Supabase** (Postgre
 
    Both options produce the exact same schema: the tables, the RLS policies (catalog and ratings are publicly readable, writes are locked to the owner), a trigger that creates a profile automatically on sign-up, and a handful of demo artists/albums so the app isn't empty on first run.
 
-   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows. Then [`20261209_discjockey_role.sql`](supabase/migrations/20261209_discjockey_role.sql) (the `role` column and moderation) and [`20261209_favorite_albums.sql`](supabase/migrations/20261209_favorite_albums.sql) (the profile Top 5). Created before 9 December 2026? Also run [`supabase/migrations/20261209_drop_redundant_indexes.sql`](supabase/migrations/20261209_drop_redundant_indexes.sql): it drops three indexes that duplicate unique constraints, to save space.
+   Already have a database from before December 2026? Run [`supabase/migrations/20261208_social.sql`](supabase/migrations/20261208_social.sql) once in the SQL Editor: it adds the tables for review replies and follows. Then [`20261209_discjockey_role.sql`](supabase/migrations/20261209_discjockey_role.sql) (the `role` column and moderation) and [`20261209_favorite_albums.sql`](supabase/migrations/20261209_favorite_albums.sql) (the profile Top 5) and [`20261209_playlist_covers.sql`](supabase/migrations/20261209_playlist_covers.sql) (playlist covers, Spotify connection removed). Created before 9 December 2026? Also run [`supabase/migrations/20261209_drop_redundant_indexes.sql`](supabase/migrations/20261209_drop_redundant_indexes.sql): it drops three indexes that duplicate unique constraints, to save space.
 
 4. Optional, but handy for testing: under **Authentication → Providers → Email**, turn off "Confirm email" so you can log in right after signing up without checking your inbox.
 
@@ -70,27 +70,6 @@ npm run dev
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
-
-## Connecting Spotify (optional)
-
-This lets a user link their Spotify account from their profile page so their playlists get imported automatically, instead of pasting each link by hand. Nothing else in the app depends on it — skip this section if you don't care about it.
-
-1. Create an app on the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-2. In the app's settings, add a **Redirect URI**. For local dev, use `http://127.0.0.1:3000/api/spotify/callback` — you'll need the production URL there too once you deploy, and Spotify's fine with having more than one registered.
-3. Grab the **Client ID** and **Client Secret** and drop them into `.env.local`:
-   ```
-   SPOTIFY_CLIENT_ID=...
-   SPOTIFY_CLIENT_SECRET=...
-   ```
-4. Generate a token encryption key and add it too — the access/refresh tokens are encrypted before they're written to `spotify_connections`, so this is required whenever Spotify is enabled:
-   ```
-   TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
-   ```
-5. While the Spotify app is in **Development Mode** (the default), only accounts you've explicitly added under "User Management" in the dashboard can actually log in through it — up to 5 accounts. You'd need to request Spotify's review to go live for everyone else.
-
-Two things that tripped me up and might trip you up too:
-- Spotify only allows plain `http://` for the loopback address `127.0.0.1` — not for `localhost`, even though they both mean the same thing on your machine. Register `127.0.0.1` and actually browse the app at `http://127.0.0.1:3000`, not `localhost:3000`, or the redirect URI won't match and Spotify will reject it.
-- The access we ask for is read-only (`playlist-read-private` and `playlist-read-collaborative` scopes) — nothing that lets the app touch your Spotify account. The tokens are encrypted (AES-256-GCM, see `src/lib/token-crypto.ts`) before being stored in a `spotify_connections` table that isn't publicly readable — only the account owner (via RLS) can see their own row.
 
 ## Adding albums to the catalog
 
@@ -186,14 +165,13 @@ src/
     diary/                 the logged-in user's listening diary
     watchlist/              "want to listen" list
     profile/[username]/     public profile + playlist links
-    api/spotify/            Spotify OAuth connect/callback routes
     api/previews/           audio previews for an album, and the "play me something" suggestion
     login/ signup/          auth pages (full-page versions)
     @auth/                  the same pages as a modal over the current page (parallel + intercepting routes)
   components/              shared UI (star ratings, album cards, the horizontal scroll rows, playlist form...)
   lib/
     supabase/               Supabase clients (browser / server / proxy) + hand-written types
-    spotify.ts              Spotify token refresh helper
+    playlist-meta.ts        name + cover of a pasted playlist link
     request-origin.ts       works around a Next.js dev quirk, see below
     actions/auth.ts         auth server actions
     actions/library.ts      "listened" / "listen later" quick actions behind the album-cover buttons

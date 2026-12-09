@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
       // Deezer, used by search-driven imports (src/lib/search-import.ts).
       { protocol: "https", hostname: "cdn-images.dzcdn.net" },
       { protocol: "https", hostname: "e-cdns-images.dzcdn.net" },
+      // Spotify playlist covers (src/lib/playlist-meta.ts).
+      { protocol: "https", hostname: "*.scdn.co" },
+      { protocol: "https", hostname: "*.spotifycdn.com" },
     ],
   },
 };

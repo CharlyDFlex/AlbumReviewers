@@ -245,7 +245,7 @@ export type Database = {
           platform: "spotify" | "deezer" | "itunes";
           url: string;
           title: string | null;
-          external_id: string;
+          image_url: string | null;
           created_at: string;
         };
         Insert: {
@@ -254,7 +254,7 @@ export type Database = {
           platform: "spotify" | "deezer" | "itunes";
           url: string;
           title?: string | null;
-          external_id?: string;
+          image_url?: string | null;
           created_at?: string;
         };
         Update: Record<string, never>;
@@ -263,41 +263,6 @@ export type Database = {
             foreignKeyName: "playlists_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      spotify_connections: {
-        Row: {
-          user_id: string;
-          spotify_user_id: string;
-          access_token: string;
-          refresh_token: string;
-          expires_at: string;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          user_id: string;
-          spotify_user_id: string;
-          access_token: string;
-          refresh_token: string;
-          expires_at: string;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          spotify_user_id?: string;
-          access_token?: string;
-          refresh_token?: string;
-          expires_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "spotify_connections_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: true;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },

@@ -32,7 +32,6 @@ model Profile {
   listens            Listen[]
   watchlist          Watchlist[]
   playlists          Playlist[]
-  spotifyConnection  SpotifyConnection?
   reviewReplies      ReviewReply[]
   following          Follow[]            @relation("follower")
   followers          Follow[]            @relation("followee")
@@ -164,11 +163,10 @@ model Watchlist {
   @@map("watchlist")
 }
 
-/// A link to a playlist a user has built on an external streaming platform
-/// (spotify/deezer/itunes). Either pasted by hand (externalId stays at its
-/// random default) or imported from a connected Spotify account (externalId
-/// = the real playlist id, so re-importing upserts instead of duplicating).
-/// The `platform in (...)` check constraint lives in rls-and-seed.sql since
+/// A link to a playlist a member made on a streaming platform
+/// (spotify/deezer/itunes), pasted by hand. Its name and cover are fetched
+/// from the platform when it's added (see src/lib/playlist-meta.ts). The
+/// `platform in (...)` check constraint lives in rls-and-seed.sql since
 /// Prisma can't declare check constraints in this version.
 model Playlist {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -176,31 +174,13 @@ model Playlist {
   platform   String
   url        String
   title      String?
-  externalId String   @default(dbgenerated("gen_random_uuid()::text")) @map("external_id")
+  imageUrl   String?  @map("image_url")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, platform, externalId])
   @@index([userId, createdAt(sort: Desc)])
   @@map("playlists")
-}
-
-/// Tokens for a user's connected Spotify account, used to import their
-/// playlists into Playlist rows. Never publicly readable — see the
-/// owner-only RLS policy in rls-and-seed.sql.
-model SpotifyConnection {
-  userId        String   @id @map("user_id") @db.Uuid
-  spotifyUserId String   @map("spotify_user_id")
-  accessToken   String   @map("access_token")
-  refreshToken  String   @map("refresh_token")
-  expiresAt     DateTime @map("expires_at") @db.Timestamptz(6)
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
-
-  profile Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("spotify_connections")
 }
 
 /// A reply under a member's review. The body length check lives in

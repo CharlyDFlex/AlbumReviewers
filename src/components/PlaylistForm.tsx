@@ -18,7 +18,7 @@ export function PlaylistForm() {
   return (
     <form
       action={addPlaylist}
-      className="mt-2 flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center"
+      className="mt-5 flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center"
     >
       <select
         name="platform"
@@ -42,7 +42,7 @@ export function PlaylistForm() {
         name="title"
         maxLength={100}
         placeholder={t("titlePlaceholder")}
-        className="w-full rounded-full border border-border bg-background px-3 py-1.5 text-sm focus:outline-none focus:border-accent sm:w-40"
+        className="w-full rounded-full border border-border bg-background px-3 py-1.5 text-sm focus:outline-none focus:border-accent sm:w-56"
       />
       <SubmitButton
         pendingText={t("adding")}

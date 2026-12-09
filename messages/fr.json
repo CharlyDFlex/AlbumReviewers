@@ -130,11 +130,6 @@
     "playlists": "Playlists",
     "noPlaylistsYet": "Aucune playlist ajoutée pour l'instant.",
     "delete": "supprimer",
-    "spotifyConnected": "Compte Spotify connecté ✓",
-    "importSpotifyPlaylists": "Importer mes playlists Spotify",
-    "importing": "Import...",
-    "disconnect": "déconnecter",
-    "connectSpotify": "Connecter mon compte Spotify",
     "recentReviews": "Critiques récentes",
     "noReviewsYet": "Aucune critique pour l'instant.",
     "recentDiary": "Journal récent",
@@ -145,7 +140,8 @@
     "viewAsVisitor": "👁 Voir comme un visiteur",
     "previewBanner": "Aperçu : voici ton profil tel que les autres le voient.",
     "exitPreview": "Quitter l’aperçu",
-    "followPreview": "Suivre"
+    "followPreview": "Suivre",
+    "untitledPlaylist": "Playlist sans nom"
   },
   "Login": {
     "title": "Se connecter",
@@ -213,7 +209,7 @@
     "next": "Suivant"
   },
   "PlaylistForm": {
-    "titlePlaceholder": "Titre (optionnel)",
+    "titlePlaceholder": "Nom (sinon celui de la playlist)",
     "adding": "Ajout...",
     "add": "Ajouter"
   },

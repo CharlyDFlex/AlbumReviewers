@@ -11,11 +11,7 @@ import { TopFive, type TopFiveAlbum } from "@/components/TopFive";
 import { formatDate } from "@/lib/format";
 import { shouldSkipImageOptimization } from "@/lib/cover";
 import { INTL_TAGS } from "@/i18n/locales";
-import {
-  deletePlaylist,
-  disconnectSpotify,
-  importSpotifyPlaylists,
-} from "@/app/profile/[username]/actions";
+import { deletePlaylist } from "@/app/profile/[username]/actions";
 
 // Proper nouns — not translated.
 const PLATFORM_LABELS: Record<string, string> = {
@@ -54,7 +50,6 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
     { data: listens, count: listenCount },
     { data: reviews, count: ratingCount },
     { data: playlists },
-    connectionResult,
     { count: followerCount },
     { count: followingCount },
     viewerFollowsResult,
@@ -78,13 +73,6 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
       .select("*")
       .eq("user_id", profile.id)
       .order("created_at", { ascending: false }),
-    ownerView
-      ? supabase
-          .from("spotify_connections")
-          .select("user_id")
-          .eq("user_id", profile.id)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
     supabase
       .from("follows")
       .select("*", { count: "exact", head: true })
@@ -131,7 +119,6 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
   });
   const topFive = (favorites ?? []).map((f) => toTopFiveAlbum(f.album));
   const topFiveSuggestions = (topRated ?? []).map((r) => toTopFiveAlbum(r.album));
-  const spotifyConnected = !!connectionResult.data;
 
 
   return (
@@ -230,75 +217,63 @@ export default async function ProfilePage(props: PageProps<"/profile/[username]"
 
       <section>
         <h2 className="text-2xl mb-3">{t("playlists")}</h2>
-        <div className="flex flex-col gap-2">
-          {playlists?.map((playlist) => (
-            <div
-              key={playlist.id}
-              className="flex items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5"
-            >
-              <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted">
-                {PLATFORM_LABELS[playlist.platform] ?? playlist.platform}
-              </span>
-              <a
-                href={playlist.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-w-0 flex-1 truncate text-sm hover:text-accent transition"
-              >
-                {playlist.title || playlist.url}
-              </a>
-              {ownerView && (
-                <form action={deletePlaylist}>
-                  <input type="hidden" name="playlistId" value={playlist.id} />
-                  <SubmitButton
-                    pendingText="..."
-                    className="shrink-0 text-xs text-muted hover:text-danger cursor-pointer"
-                  >
-                    {t("delete")}
-                  </SubmitButton>
-                </form>
-              )}
-            </div>
-          ))}
-          {playlists?.length === 0 && (
-            <p className="text-muted text-sm">{t("noPlaylistsYet")}</p>
-          )}
-
-          {ownerView && (
-            <div className="mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4">
-              {spotifyConnected ? (
-                <>
-                  <span className="text-sm text-accent">{t("spotifyConnected")}</span>
-                  <form action={importSpotifyPlaylists}>
-                    <SubmitButton
-                      pendingText={t("importing")}
-                      className="rounded-full border border-border px-4 py-1.5 text-sm font-medium hover:bg-surface-hover transition cursor-pointer disabled:opacity-60"
-                    >
-                      {t("importSpotifyPlaylists")}
-                    </SubmitButton>
-                  </form>
-                  <form action={disconnectSpotify}>
+        {playlists && playlists.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {playlists.map((playlist) => (
+              <li key={playlist.id} className="group flex flex-col gap-2">
+                <a
+                  href={playlist.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col gap-2"
+                >
+                  <span className="relative block aspect-square overflow-hidden rounded-sm border border-border bg-surface shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition group-hover:-translate-y-0.5">
+                    {playlist.image_url ? (
+                      <Image
+                        src={playlist.image_url}
+                        alt=""
+                        fill
+                        sizes="(min-width: 640px) 220px, 45vw"
+                        unoptimized={shouldSkipImageOptimization(playlist.image_url)}
+                        className="object-cover"
+                      />
+                    ) : (
+                      // No cover (private playlist, or the platform didn't answer).
+                      <span className="sleeve-texture absolute inset-0 flex items-center justify-center bg-gradient-to-br from-wood to-wood-dark">
+                        <span className="vinyl block h-1/2 w-1/2">
+                          <span className="vinyl-label bg-accent" />
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 text-sm font-medium leading-snug group-hover:text-accent transition">
+                      {playlist.title || t("untitledPlaylist")}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {PLATFORM_LABELS[playlist.platform] ?? playlist.platform}
+                    </span>
+                  </span>
+                </a>
+                {ownerView && (
+                  <form action={deletePlaylist}>
+                    <input type="hidden" name="playlistId" value={playlist.id} />
                     <SubmitButton
                       pendingText="..."
                       className="text-xs text-muted hover:text-danger cursor-pointer"
                     >
-                      {t("disconnect")}
+                      {t("delete")}
                     </SubmitButton>
                   </form>
-                </>
-              ) : (
-                <a
-                  href="/api/spotify/connect"
-                  className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-black hover:bg-accent-hover transition"
-                >
-                  {t("connectSpotify")}
-                </a>
-              )}
-            </div>
-          )}
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted text-sm">{t("noPlaylistsYet")}</p>
+        )}
 
-          {ownerView && <PlaylistForm />}
-        </div>
+        {ownerView && <PlaylistForm />}
       </section>
 
       <section>

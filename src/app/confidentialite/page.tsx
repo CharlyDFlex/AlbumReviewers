@@ -27,11 +27,6 @@ export default function ConfidentialitePage() {
             <strong>Activité sur le site :</strong> notes, critiques, journal d&apos;écoute,
             liste « à écouter », playlists ajoutées.
           </li>
-          <li>
-            <strong>Connexion Spotify (optionnelle) :</strong> identifiant Spotify et jetons
-            d&apos;accès/de rafraîchissement OAuth, uniquement si tu choisis de connecter ton
-            compte pour importer tes playlists.
-          </li>
         </ul>
       </section>
 
@@ -39,7 +34,6 @@ export default function ConfidentialitePage() {
         <h2>Finalités du traitement</h2>
         <ul>
           <li>Créer et gérer ton compte, et fournir les fonctionnalités du site (notes, critiques, journal, listes).</li>
-          <li>Permettre, si tu l&apos;actives, l&apos;import de tes playlists Spotify.</li>
           <li>Assurer la sécurité du service et prévenir les abus.</li>
         </ul>
       </section>
@@ -48,8 +42,7 @@ export default function ConfidentialitePage() {
         <h2>Base légale</h2>
         <p>
           L&apos;exécution du contrat (fourniture du service demandé) pour la création de compte
-          et les fonctionnalités du site ; ton consentement, révocable à tout moment, pour la
-          connexion optionnelle à Spotify.
+          et les fonctionnalités du site.
         </p>
       </section>
 
@@ -59,7 +52,6 @@ export default function ConfidentialitePage() {
         <ul>
           <li>Supabase, Inc. — hébergement de la base de données et de l&apos;authentification.</li>
           <li>Vercel Inc. — hébergement de l&apos;application.</li>
-          <li>Spotify — uniquement si tu connectes ton compte, dans le cadre de l&apos;échange OAuth.</li>
         </ul>
         <p>
           Ces prestataires peuvent traiter des données en dehors de l&apos;Union européenne
@@ -82,8 +74,7 @@ export default function ConfidentialitePage() {
         <p>
           Des mesures raisonnables sont mises en œuvre pour protéger tes données : accès à la
           base de données restreints par utilisateur (Row Level Security), transport chiffré via
-          HTTPS, et chiffrement (AES-256) des jetons d&apos;accès et de rafraîchissement Spotify
-          avant leur stockage. Aucun système n&apos;étant infaillible, contacte-nous sans délai
+          HTTPS. Aucun système n&apos;étant infaillible, contacte-nous sans délai
           si tu identifies une faille de sécurité.
         </p>
       </section>
